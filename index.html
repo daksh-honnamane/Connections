@@ -7,6 +7,7 @@
   <meta name="description" content="Meet your neighbors, find a local project, and make a little more happen together with Connections.">
   <title>Connections — Good things happen together</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="backend-config.js"></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -32,9 +33,11 @@
         <a class="nav-link" href="#opportunities">Find a project</a>
         <a class="nav-link" href="#how-it-works">How it works</a>
         <a class="nav-link" href="#community">Our community</a>
+        <a class="nav-link" href="#organizer">Organizer desk</a>
         <a class="nav-link nav-saved" href="#opportunities" data-open-saved>
           Saved <span class="saved-count" id="saved-count">0</span>
         </a>
+        <button class="nav-link account-button" id="account-button" type="button">Sign in</button>
       </nav>
     </div>
   </header>
@@ -204,6 +207,130 @@
       </div>
     </section>
 
+    <section class="organizer-section section-pad" id="organizer" aria-labelledby="organizer-title">
+      <div class="page-width">
+        <div class="organizer-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-mark">05</span> THE ORGANIZER DESK <span class="local-badge" id="storage-badge">LOCAL · PRIVATE</span></p>
+            <h2 id="organizer-title">Make good plans.<br><span>Bring good people.</span></h2>
+            <p class="section-intro">Create a project, manage sign-ups, keep track of attendance, and see the hours your community puts in.</p>
+          </div>
+          <div class="organizer-stats" aria-label="Community service summary">
+            <article class="stat-card"><span class="stat-icon">↗</span><strong id="stat-projects">0</strong><span>open projects</span></article>
+            <article class="stat-card"><span class="stat-icon">◎</span><strong id="stat-signups">0</strong><span>volunteer sign-ups</span></article>
+            <article class="stat-card"><span class="stat-icon">✓</span><strong id="stat-attended">0</strong><span>checked in</span></article>
+            <article class="stat-card"><span class="stat-icon">✳</span><strong id="stat-hours">0</strong><span>service hours</span></article>
+          </div>
+        </div>
+        <p class="backend-status" id="organizer-status" role="status" aria-live="polite" hidden></p>
+
+        <div class="organizer-workspace" id="organizer-workspace">
+          <form class="project-form" id="project-form">
+            <div class="form-heading">
+              <span class="form-kicker">PROJECT SETUP</span>
+              <h3 id="project-form-title">Add a community project</h3>
+              <p>Make a shift easy to understand and easy to join.</p>
+            </div>
+            <input id="project-id" name="projectId" type="hidden">
+            <div class="form-grid">
+              <label class="form-field field-wide" for="project-name">Project name
+                <input id="project-name" name="title" type="text" required minlength="5" maxlength="70" placeholder="e.g. Saturday garden crew">
+              </label>
+              <label class="form-field" for="project-organization">Organization or group
+                <input id="project-organization" name="organization" type="text" required minlength="2" maxlength="60" placeholder="Your group name">
+              </label>
+              <label class="form-field" for="project-category">Cause
+                <select id="project-category" name="category" required>
+                  <option value="">Choose a cause</option>
+                  <option value="Food">Food &amp; neighbors</option>
+                  <option value="Education">Learning</option>
+                  <option value="Environment">Green spaces</option>
+                  <option value="Community">Community</option>
+                </select>
+              </label>
+              <label class="form-field" for="project-location">Location
+                <input id="project-location" name="location" type="text" required minlength="2" maxlength="70" placeholder="City, neighborhood, or Remote">
+              </label>
+              <label class="form-field" for="project-date">Shift date
+                <input id="project-date" name="date" type="date" required>
+              </label>
+              <label class="form-field" for="project-time">Start time
+                <input id="project-time" name="time" type="time" required>
+              </label>
+              <label class="form-field" for="project-hours">Hours per volunteer
+                <input id="project-hours" name="hours" type="number" min="0.5" max="12" step="0.5" required value="2">
+              </label>
+              <label class="form-field" for="project-capacity">Volunteer spots
+                <input id="project-capacity" name="capacity" type="number" min="1" max="250" step="1" required value="12">
+              </label>
+              <label class="form-field field-wide" for="project-description">What will volunteers do?
+                <textarea id="project-description" name="description" rows="3" required minlength="20" maxlength="300" placeholder="Describe the activity, who it helps, and anything volunteers should know."></textarea>
+              </label>
+            </div>
+            <p class="form-message project-form-message" id="project-form-message" role="status" aria-live="polite"></p>
+            <div class="form-actions">
+              <button class="button button-dark" id="project-form-submit" type="submit">Add project <span aria-hidden="true">+</span></button>
+              <button class="button button-quiet" id="cancel-project-edit" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+
+          <div class="management-column">
+            <section class="manage-projects" aria-labelledby="manage-projects-title">
+              <div class="subsection-heading">
+                <div><span class="form-kicker">YOUR PROJECTS</span><h3 id="manage-projects-title">Plan the next good thing</h3></div>
+                <span class="count-pill" id="managed-project-count">0 projects</span>
+              </div>
+              <div class="management-project-list" id="management-project-list"></div>
+            </section>
+
+            <section class="roster-section" aria-labelledby="roster-title">
+              <div class="subsection-heading">
+                <div><span class="form-kicker">PEOPLE POWER</span><h3 id="roster-title">Volunteer roster</h3></div>
+                <label class="sr-only" for="roster-project">Choose a project roster</label>
+                <select class="roster-select" id="roster-project"></select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Volunteer</th><th scope="col">Sign-up</th><th scope="col">Attendance</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                  <tbody id="volunteer-roster"></tbody>
+                </table>
+              </div>
+              <p class="roster-empty" id="roster-empty">Choose a project to see who’s joining.</p>
+            </section>
+          </div>
+        </div>
+
+        <section class="report-section" id="management-report" aria-labelledby="report-title">
+          <div class="report-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-mark">06</span> COMMUNITY IMPACT</p>
+              <h3 id="report-title">The hours add up.</h3>
+              <p>A quick report of project capacity, sign-ups, attendance, and volunteer time.</p>
+            </div>
+            <button class="button button-dark report-print" id="print-report" type="button">Print report <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="report-metrics" aria-label="Report summary">
+            <div><span>Projects listed</span><strong id="report-projects">0</strong></div>
+            <div><span>Volunteer sign-ups</span><strong id="report-signups">0</strong></div>
+            <div><span>Attendance rate</span><strong id="report-attendance-rate">0%</strong></div>
+            <div><span>Volunteer hours</span><strong id="report-hours">0</strong></div>
+          </div>
+          <div class="table-wrap report-table-wrap">
+            <table class="data-table report-table">
+              <thead><tr><th scope="col">Project</th><th scope="col">Date &amp; time</th><th scope="col">Spots</th><th scope="col">Signed up</th><th scope="col">Attended</th><th scope="col">Hours served</th></tr></thead>
+              <tbody id="report-rows"></tbody>
+            </table>
+          </div>
+          <p class="report-footnote" id="report-footnote">All data is stored in this browser only. Sample projects are examples; locally added project and volunteer data stays on this device.</p>
+        </section>
+
+        <aside class="build-rationale" aria-label="Design and technology rationale">
+          <span class="rationale-symbol" aria-hidden="true">⌘</span>
+          <div><strong>Built to be useful and easy to use.</strong><p>Connections uses HTML for clear forms, CSS for a responsive layout, and JavaScript for validation, project data, sign-ups, and reports. Keyboard navigation, visible focus, form labels, and simple language are built into the workflow. When configured, Supabase securely stores accounts and community project data.</p></div>
+        </aside>
+      </div>
+    </section>
+
     <section class="faq-section section-pad" id="faqs" aria-labelledby="faq-title">
       <div class="page-width faq-layout">
         <div class="faq-heading">
@@ -226,7 +353,7 @@
           </details>
           <details>
             <summary>Are these live events?</summary>
-            <p>No. The listings are example content to demonstrate how Connections works. Please confirm details directly with a group before making plans.</p>
+            <p id="live-listing-answer">No. The listings are example content to demonstrate how Connections works. Please confirm details directly with a group before making plans.</p>
           </details>
         </div>
       </div>
@@ -247,10 +374,60 @@
       <a class="back-to-top" href="#home">Back to the top ↑</a>
     </div>
     <div class="page-width footer-bottom">
-      <span>© <span id="current-year"></span> Connections · A standalone community-project demo</span>
+      <span>© <span id="current-year"></span> Connections · <span id="footer-mode-label">A standalone community-project demo</span></span>
       <span>Built with care, HTML, CSS &amp; JavaScript.</span>
     </div>
   </footer>
+
+  <dialog class="opportunity-dialog auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
+    <button class="dialog-close" type="button" aria-label="Close account window">×</button>
+    <div class="auth-dialog-content">
+      <p class="eyebrow"><span class="eyebrow-mark">✳</span> YOUR CONNECTIONS ACCOUNT</p>
+      <h2 id="auth-title">Welcome in.</h2>
+      <p class="auth-intro" id="auth-intro">Sign in to join projects or manage your organization.</p>
+      <div id="auth-forms">
+        <form class="auth-form" id="auth-signin-form">
+          <label class="form-field" for="signin-email">Email
+            <input id="signin-email" name="email" type="email" required maxlength="120" autocomplete="email">
+          </label>
+          <label class="form-field" for="signin-password">Password
+            <input id="signin-password" name="password" type="password" required minlength="8" autocomplete="current-password">
+          </label>
+          <button class="button button-dark" type="submit">Sign in</button>
+          <button class="auth-switch" id="show-signup" type="button">New here? Create an account</button>
+        </form>
+        <form class="auth-form" id="auth-signup-form" hidden>
+          <label class="form-field" for="signup-name">Your name
+            <input id="signup-name" name="name" type="text" required minlength="2" maxlength="60" autocomplete="name">
+          </label>
+          <label class="form-field" for="signup-email">Email
+            <input id="signup-email" name="email" type="email" required maxlength="120" autocomplete="email">
+          </label>
+          <label class="form-field" for="signup-password">Password
+            <input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+          </label>
+          <label class="form-field" for="signup-account-type">I’m joining as
+            <select id="signup-account-type" name="accountType" required>
+              <option value="volunteer">A volunteer</option>
+              <option value="organization">An organization</option>
+            </select>
+          </label>
+          <label class="form-field" id="signup-organization-field" for="signup-organization" hidden>Organization name
+            <input id="signup-organization" name="organization" type="text" minlength="2" maxlength="100">
+          </label>
+          <p class="auth-privacy">Your name and email are stored in Connections. An approved organization can see them when you join its project. Organization accounts are reviewed before they can publish projects or view volunteer contact details.</p>
+          <button class="button button-dark" type="submit">Create account</button>
+          <button class="auth-switch" id="show-signin" type="button">Already have an account? Sign in</button>
+        </form>
+      </div>
+      <div class="auth-account" id="auth-account" hidden>
+        <p id="auth-account-summary"></p>
+        <button class="button button-dark" id="signout-button" type="button">Sign out</button>
+      </div>
+      <p class="form-message auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <p class="auth-config-note" id="auth-config-note" hidden>Account sign-up is not connected yet. The site owner must finish the steps in BACKEND-SETUP.md and publish the Supabase connection settings.</p>
+    </div>
+  </dialog>
 
   <dialog class="opportunity-dialog" id="opportunity-dialog" aria-labelledby="dialog-title">
     <button class="dialog-close" type="button" aria-label="Close project details">×</button>
@@ -264,8 +441,23 @@
         <div><dt>Where</dt><dd id="dialog-location"></dd></div>
         <div><dt>Time</dt><dd id="dialog-time"></dd></div>
         <div><dt>When</dt><dd id="dialog-date"></dd></div>
+        <div><dt>Available places</dt><dd id="dialog-availability"></dd></div>
       </dl>
-      <p class="dialog-disclaimer">Sample project only — check with the group for current details.</p>
+      <p class="dialog-disclaimer" id="dialog-disclaimer">Sample project only — check with the group for current details.</p>
+      <form class="signup-form" id="signup-form">
+        <h3>Join this project</h3>
+        <p id="signup-help">Your sign-up stays in this browser; this demo doesn’t send your details anywhere.</p>
+        <div class="signup-fields" id="demo-signup-fields">
+          <label for="volunteer-name">Your name
+            <input id="volunteer-name" name="name" type="text" required minlength="2" maxlength="60" autocomplete="name">
+          </label>
+          <label for="volunteer-email">Email
+            <input id="volunteer-email" name="email" type="email" required maxlength="120" autocomplete="email">
+          </label>
+        </div>
+        <p class="form-message signup-message" id="signup-message" role="status" aria-live="polite"></p>
+        <button class="button button-dark" type="submit">Save my sign-up <span aria-hidden="true">→</span></button>
+      </form>
       <button class="button button-dark" id="dialog-save" type="button">Save this project</button>
     </div>
   </dialog>
