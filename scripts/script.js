@@ -344,6 +344,10 @@ function showAuthMode(mode) {
   authSigninForm.hidden = mode !== 'signin';
   authSignupForm.hidden = mode !== 'signup';
   authResetForm.hidden = mode !== 'reset';
+}
+
+function getAuthRedirectUrl() {
+  return new URL('../', window.location.href).href;
   authUpdatePasswordForm.hidden = mode !== 'update-password';
   document.querySelector('#auth-title').textContent = mode === 'signup'
     ? 'Create your account.'
@@ -1330,7 +1334,7 @@ authResetForm.addEventListener('submit', async (event) => {
   authMessage.textContent = 'Sending password reset link…';
   try {
     const result = await backendClient.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}${window.location.pathname}`
+      redirectTo: getAuthRedirectUrl()
     });
     if (result.error) throw result.error;
     authMessage.textContent = 'If an account uses that email, a password reset link is on its way. Check your inbox.';
@@ -1403,7 +1407,7 @@ authSignupForm.addEventListener('submit', async (event) => {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+        emailRedirectTo: getAuthRedirectUrl(),
         data: {
           display_name: name,
           account_type: accountType,
