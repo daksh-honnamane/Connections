@@ -195,26 +195,39 @@ function renderMemberDashboard() {
   const registrations = appState.registrations
     .filter((registration) => registration.userId === currentUser.id)
     .sort((first, second) => {
+      if (first.attended !== second.attended) return first.attended ? -1 : 1;
       const firstProject = appState.projects.find((project) => project.id === first.projectId);
       const secondProject = appState.projects.find((project) => project.id === second.projectId);
-      return (firstProject ? firstProject.date : '').localeCompare(secondProject ? secondProject.date : '');
+      const dateOrder = (firstProject ? firstProject.date : '').localeCompare(secondProject ? secondProject.date : '');
+      return first.attended ? -dateOrder : dateOrder;
     });
+  const attendedRegistrations = registrations.filter((registration) => registration.attended);
+  const verifiedHours = attendedRegistrations.reduce((total, registration) => {
+    const project = appState.projects.find((item) => item.id === registration.projectId);
+    return total + (project ? Number(project.hours) || 0 : 0);
+  }, 0);
+  document.querySelector('#volunteer-hours').textContent = formatHours(verifiedHours);
+  document.querySelector('#volunteer-attended').textContent = String(new Set(attendedRegistrations.map((registration) => registration.projectId)).size);
+  document.querySelector('#volunteer-signups').textContent = String(registrations.filter((registration) => !registration.attended && registration.status !== 'waitlist').length);
+  document.querySelector('#volunteer-waitlist').textContent = String(registrations.filter((registration) => !registration.attended && registration.status === 'waitlist').length);
   const list = document.querySelector('#volunteer-project-list');
   if (!registrations.length) {
-    list.innerHTML = '<p class="dashboard-empty">You haven’t joined a project yet. Browse the listings to find a good fit.</p>';
+    list.innerHTML = '<p class="dashboard-empty">No volunteer activity yet. Browse the listings to find a project.</p>';
     return;
   }
 
   list.innerHTML = registrations.map((registration) => {
     const project = appState.projects.find((item) => item.id === registration.projectId);
-    const status = registration.status === 'waitlist' ? 'Waitlisted' : registration.attended ? 'Attended' : 'Registered';
+    const status = registration.attended ? 'Attended' : registration.status === 'waitlist' ? 'Waitlisted' : 'Registered';
+    const hours = project ? Number(project.hours) || 0 : 0;
     return `<article class="dashboard-project">
       <div>
         <span class="managed-category">${status}</span>
         <h4>${escapeHtml(project ? project.title : 'Community project')}</h4>
         <p>${escapeHtml(project ? `${project.organization} · ${formatDate(project.date)} · ${project.location}` : 'Project details are no longer available.')}</p>
+        ${hours ? `<span class="dashboard-project-hours">${formatHours(hours)} ${registration.attended ? 'verified' : 'planned'}</span>` : ''}
       </div>
-      ${registration.status === 'waitlist' || !registration.attended
+      ${!registration.attended
         ? `<button class="mini-button mini-danger" type="button" data-volunteer-cancel="${escapeHtml(registration.id)}">Cancel sign-up</button>`
         : ''}
     </article>`;
@@ -268,8 +281,8 @@ function updateAccountUI() {
       ? `Welcome, ${firstName}.`
       : `Welcome back, ${firstName}.`;
     document.querySelector('#member-dashboard-intro').textContent = isOrganizationAccount
-      ? 'Your organization profile and community projects, all in one place.'
-      : 'Keep up with the projects you’ve joined and find your next way to help.';
+      ? 'Manage your organization profile and community projects.'
+      : 'Review your registrations and browse available volunteer projects.';
     if (isOrganizationAccount) {
       const organization = currentOrganizationApplication;
       const isApproved = Boolean(currentOrganization);
@@ -279,7 +292,7 @@ function updateAccountUI() {
         ? 'Your organization is approved. A clear profile helps volunteers understand your work.'
         : isSuspended
           ? 'Organization access is suspended. Contact the site administrator if you think this is a mistake.'
-          : 'Your organization application is being reviewed. You can finish your profile now; project management unlocks after approval.';
+          : 'Your organization application is pending manual review by the site administrator. Project management unlocks after approval.';
       document.querySelector('#organization-profile-description').value = organization ? organization.description || '' : '';
     } else if (currentProfile) {
       document.querySelectorAll('input[name="profile-interest"]').forEach((input) => {
@@ -294,7 +307,6 @@ function updateAccountUI() {
     document.querySelector('#footer-mode-label').textContent = 'Community volunteer platform · hosted data';
     document.querySelector('#report-footnote').textContent = 'Volunteer accounts, organization projects, and sign-ups are stored in Supabase. Saved projects remain in this browser.';
     document.querySelector('.demo-note').textContent = 'Live project listings are provided by approved community organizations.';
-    document.querySelector('#live-listing-answer').textContent = 'Yes. Approved organizations publish current projects here. Confirm details with the organization before attending.';
     document.querySelector('#signup-help').textContent = 'Sign in with a volunteer account to register. Your organization will receive your name and email.';
     document.querySelector('#demo-signup-fields').hidden = true;
     document.querySelector('#dialog-disclaimer').textContent = 'Check with the organization for current details before attending.';
@@ -305,7 +317,7 @@ function updateAccountUI() {
     if (!currentUser) {
       organizerStatus.textContent = 'Sign in with an approved organization account to create projects and manage volunteer rosters.';
     } else if (currentProfile && currentProfile.account_type === 'organization' && !currentOrganization) {
-      organizerStatus.textContent = 'Your organization application is pending review. Project management becomes available after approval.';
+      organizerStatus.textContent = 'Your organization application is pending manual review by the site administrator. Project management becomes available after approval.';
     } else if (!currentProfile || currentProfile.account_type !== 'organization') {
       organizerStatus.textContent = 'The organizer desk is for approved organization accounts. Volunteer accounts can browse projects and join a shift.';
     }
@@ -316,7 +328,6 @@ function updateAccountUI() {
     storageBadge.textContent = 'LOCAL · PRIVATE';
     document.querySelector('#footer-mode-label').textContent = 'A standalone community-project demo';
     document.querySelector('.demo-note').textContent = 'These are sample projects for this standalone demo. Details are examples, not live event listings.';
-    document.querySelector('#live-listing-answer').textContent = 'No. The listings are example content to demonstrate how Connections works. Please confirm details directly with a group before making plans.';
     document.querySelector('#demo-signup-fields').hidden = false;
     organizerWorkspace.hidden = false;
     managementReport.hidden = false;
@@ -473,7 +484,7 @@ async function handleAuthState(session, event) {
       authMessage.textContent = 'Choose a new password for your account.';
     } else if (currentUser) {
       authMessage.textContent = currentProfile.account_type === 'organization' && !currentOrganization
-        ? 'You’re signed in. Your organization application is waiting for review.'
+        ? 'You’re signed in. The site administrator must manually review your organization application before organizer tools are available.'
         : 'You’re signed in.';
     } else {
       authMessage.textContent = '';
@@ -1301,6 +1312,7 @@ document.querySelector('#signup-account-type').addEventListener('change', (event
   const organizationInput = document.querySelector('#signup-organization');
   const organizationDescriptionField = document.querySelector('#signup-organization-description-field');
   const organizationDescription = document.querySelector('#signup-organization-description');
+  document.querySelector('#organization-review-help').hidden = !isOrganization;
   const preferenceField = document.querySelector('#signup-preferences-field');
   const volunteerModeField = document.querySelector('#signup-volunteer-mode-field');
   organizationField.hidden = !isOrganization;
@@ -1406,10 +1418,10 @@ authSignupForm.addEventListener('submit', async (event) => {
     if (result.data.session) {
       await handleAuthState(result.data.session);
       authMessage.textContent = accountType === 'organization'
-        ? 'Account created. Your organization application is pending review.'
+        ? 'Account created. The site administrator will manually review your organization application before organizer tools are available.'
         : 'Account created. You can now join projects.';
     } else {
-      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'Your organization application is reviewed before it can publish projects.' : 'Your volunteer preferences are saved to your profile.'}`;
+      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'The site administrator reviews organization applications before they can publish projects.' : 'Your volunteer preferences are saved to your profile.'}`;
     }
     authSignupForm.reset();
     document.querySelector('#signup-account-type').value = 'volunteer';
@@ -1417,6 +1429,7 @@ authSignupForm.addEventListener('submit', async (event) => {
     document.querySelector('#signup-organization').required = false;
     document.querySelector('#signup-organization-description-field').hidden = true;
     document.querySelector('#signup-organization-description').required = false;
+    document.querySelector('#organization-review-help').hidden = true;
     document.querySelector('#signup-preferences-field').hidden = false;
     document.querySelector('#signup-volunteer-mode-field').hidden = false;
   } catch (error) {

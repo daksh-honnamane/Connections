@@ -35,7 +35,7 @@ These are browser-visible values. The SQL enables Row Level Security; never past
 
 ## 5. Publish and approve an organization
 
-Commit/push the changed files to GitHub and wait for the **github-pages** deployment to finish. A new organization signup creates a **pending** application. Review it in the Supabase SQL Editor:
+For frontend updates, commit/push the changed files to GitHub and wait for the **github-pages** deployment to finish. Organization approval is a manual review; signup alone does not grant organizer access, and the site does not automatically notify the administrator. A new organization signup creates a **pending** application. Review the organization and its contact details before changing its status. Find the pending application and its initial manager in the Supabase SQL Editor:
 
 ```sql
 select o.id, o.name, o.created_at, m.user_id
@@ -44,7 +44,7 @@ join public.organization_members m on m.organization_id = o.id
 where o.status = 'pending';
 ```
 
-After you verify the organization, approve it and activate its initial manager (replace both UUIDs with the values from the query):
+After your review, approve the organization **and** activate its initial manager (replace both UUIDs with the matching values from the query; both updates are required):
 
 ```sql
 update public.organizations
@@ -57,7 +57,7 @@ where organization_id = 'ORGANIZATION-UUID'
   and user_id = 'MANAGER-USER-UUID';
 ```
 
-Only approved organizations can publish projects or see their volunteers' contact details. Volunteers must create an account, verify their email, sign in, and then join projects. Volunteer cause and remote/in-person preferences, organization descriptions, accounts, and registrations are stored in Supabase; saved-project preferences remain in that browser.
+Only approved organizations with an active manager can publish projects or see their volunteers' contact details. After both updates, the manager can sign in again to see the organizer desk. Volunteers must create an account, verify their email, sign in, and then join projects. Their portfolio counts service hours only for registrations marked attended by an organization; upcoming sign-ups and waitlist entries are shown separately. Volunteer cause and remote/in-person preferences, organization descriptions, accounts, and registrations are stored in Supabase; saved-project preferences remain in that browser.
 
 Signed-in volunteers see their own project sign-ups and can cancel them from the volunteer dashboard. Organization accounts see their organization profile and review status; only approved organizations see the organizer desk. Password recovery starts from **Forgot your password?** on the sign-in form.
 

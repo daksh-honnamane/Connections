@@ -1,10 +1,13 @@
-1.) dont show the organizer desk if youre not an organizer
-2.) add the volunteer and organization surveys for preferences/organization descriptions
-3.) verify the use of resetting a forgotten password, email verification, etc.
+completelty remove the faq part of website
+one rule is every where there are a bunch of "catchphrease e.g.  Made for the things we make happen together. and also Good thingsGood things happen together makes thses alll only on catphrase, good things happen together"
 
+>not sign in:
+ ^should see
 
----Change the following text---
-"Your neighborhood, a little closer" -> [remove this and the icon before it]
-"Find a small local project--or a big..." -> [replace em-dash with a comma]
+> only if signed as org
+ ^ the organzier desk part of webpage - inlcluding the button at top
 
-THE APP SHOULD HAVE TWO DFFERENT EXPERICENECS/ looks DEPENDING on the users role asan org and volunteer, volunteers should have their volunteer dashboard once logged in and same for orgs
+> volunteers only 
+  ^ should  get a portfolio of already done / signed up hours partook in
+
+> explain how org application aprroval works to mehappen together.
