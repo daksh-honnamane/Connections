@@ -155,16 +155,20 @@ const authDialog = document.querySelector('#auth-dialog');
 const authMessage = document.querySelector('#auth-message');
 const authSigninForm = document.querySelector('#auth-signin-form');
 const authSignupForm = document.querySelector('#auth-signup-form');
+const authResetForm = document.querySelector('#auth-reset-form');
+const authUpdatePasswordForm = document.querySelector('#auth-update-password-form');
 const authDialogClose = authDialog.querySelector('.dialog-close');
 let currentUser = null;
 let currentProfile = null;
 let currentOrganization = null;
+let currentOrganizationApplication = null;
 let activeCategory = 'All';
 let activeView = 'all';
 let currentSearch = { keyword: '', location: '' };
 let currentProjectId = null;
 let toastTimer;
 let authMode = 'signin';
+let passwordRecovery = false;
 
 function showToast(message) {
   toast.textContent = message;
@@ -186,34 +190,103 @@ function managedProjects() {
   return cloudMode ? appState.projects.filter(isManagedProject) : appState.projects;
 }
 
+function renderMemberDashboard() {
+  if (!currentUser || !currentProfile || currentProfile.account_type !== 'volunteer') return;
+  const registrations = appState.registrations
+    .filter((registration) => registration.userId === currentUser.id)
+    .sort((first, second) => {
+      const firstProject = appState.projects.find((project) => project.id === first.projectId);
+      const secondProject = appState.projects.find((project) => project.id === second.projectId);
+      return (firstProject ? firstProject.date : '').localeCompare(secondProject ? secondProject.date : '');
+    });
+  const list = document.querySelector('#volunteer-project-list');
+  if (!registrations.length) {
+    list.innerHTML = '<p class="dashboard-empty">You haven’t joined a project yet. Browse the listings to find a good fit.</p>';
+    return;
+  }
+
+  list.innerHTML = registrations.map((registration) => {
+    const project = appState.projects.find((item) => item.id === registration.projectId);
+    const status = registration.status === 'waitlist' ? 'Waitlisted' : registration.attended ? 'Attended' : 'Registered';
+    return `<article class="dashboard-project">
+      <div>
+        <span class="managed-category">${status}</span>
+        <h4>${escapeHtml(project ? project.title : 'Community project')}</h4>
+        <p>${escapeHtml(project ? `${project.organization} · ${formatDate(project.date)} · ${project.location}` : 'Project details are no longer available.')}</p>
+      </div>
+      ${registration.status === 'waitlist' || !registration.attended
+        ? `<button class="mini-button mini-danger" type="button" data-volunteer-cancel="${escapeHtml(registration.id)}">Cancel sign-up</button>`
+        : ''}
+    </article>`;
+  }).join('');
+}
+
 function updateAccountUI() {
   const accountButton = document.querySelector('#account-button');
   const authForms = document.querySelector('#auth-forms');
   const authAccount = document.querySelector('#auth-account');
   const authConfigNote = document.querySelector('#auth-config-note');
   const organizerWorkspace = document.querySelector('#organizer-workspace');
+  const organizerSection = document.querySelector('#organizer');
+  const organizerNavLink = document.querySelector('#organizer-nav-link');
   const managementReport = document.querySelector('#management-report');
   const organizerStatus = document.querySelector('#organizer-status');
   const projectOrganization = document.querySelector('#project-organization');
   const storageBadge = document.querySelector('#storage-badge');
+  const memberDashboard = document.querySelector('#member-dashboard');
+  const isOrganizationAccount = Boolean(currentProfile && currentProfile.account_type === 'organization');
 
   accountButton.textContent = currentUser
     ? `Hi, ${currentProfile ? currentProfile.display_name.split(' ')[0] : 'account'}`
     : 'Sign in';
-  document.querySelector('#auth-title').textContent = currentUser ? 'Your account.' : 'Welcome in.';
-  document.querySelector('#auth-intro').textContent = currentUser
+  document.querySelector('#auth-title').textContent = passwordRecovery ? 'Choose a new password.' : currentUser ? 'Your account.' : 'Welcome in.';
+  document.querySelector('#auth-intro').textContent = passwordRecovery
+    ? 'Set a new password for your Connections account.'
+    : currentUser
     ? 'Your Connections account and community activity.'
     : 'Sign in to join projects or manage your organization.';
-  authForms.hidden = !cloudMode || Boolean(currentUser);
-  authAccount.hidden = !currentUser;
+  authForms.hidden = !cloudMode || (Boolean(currentUser) && !passwordRecovery);
+  authAccount.hidden = !currentUser || passwordRecovery;
   authConfigNote.hidden = cloudMode;
+  memberDashboard.hidden = !cloudMode || !currentUser || !currentProfile;
+  document.querySelector('#volunteer-dashboard').hidden = !currentUser || !currentProfile || isOrganizationAccount;
+  document.querySelector('#volunteer-preferences-panel').hidden = !currentUser || !currentProfile || isOrganizationAccount;
+  document.querySelector('#organization-dashboard').hidden = !currentUser || !isOrganizationAccount;
+  organizerNavLink.hidden = !currentOrganization;
+  organizerSection.hidden = !currentOrganization;
 
   if (currentUser) {
     const accountType = currentProfile ? currentProfile.account_type : 'member';
     const organizationText = currentOrganization
       ? `${currentOrganization.name} · approved`
-      : accountType === 'organization' ? 'Organization application · awaiting approval' : 'Volunteer account';
+      : accountType === 'organization' && currentOrganizationApplication
+        ? `${currentOrganizationApplication.name} · ${currentOrganizationApplication.status}`
+        : accountType === 'organization' ? 'Organization application' : 'Volunteer account';
     document.querySelector('#auth-account-summary').textContent = `${currentProfile ? currentProfile.display_name : currentUser.email} · ${organizationText}`;
+    const firstName = currentProfile ? currentProfile.display_name.split(' ')[0] : 'there';
+    document.querySelector('#member-dashboard-title').textContent = isOrganizationAccount
+      ? `Welcome, ${firstName}.`
+      : `Welcome back, ${firstName}.`;
+    document.querySelector('#member-dashboard-intro').textContent = isOrganizationAccount
+      ? 'Your organization profile and community projects, all in one place.'
+      : 'Keep up with the projects you’ve joined and find your next way to help.';
+    if (isOrganizationAccount) {
+      const organization = currentOrganizationApplication;
+      const isApproved = Boolean(currentOrganization);
+      const isSuspended = organization && (organization.status === 'suspended' || organization.memberStatus === 'suspended');
+      document.querySelector('#organization-approval-status').textContent = isApproved ? 'APPROVED' : isSuspended ? 'SUSPENDED' : 'PENDING REVIEW';
+      document.querySelector('#organization-dashboard-status').textContent = isApproved
+        ? 'Your organization is approved. A clear profile helps volunteers understand your work.'
+        : isSuspended
+          ? 'Organization access is suspended. Contact the site administrator if you think this is a mistake.'
+          : 'Your organization application is being reviewed. You can finish your profile now; project management unlocks after approval.';
+      document.querySelector('#organization-profile-description').value = organization ? organization.description || '' : '';
+    } else if (currentProfile) {
+      document.querySelectorAll('input[name="profile-interest"]').forEach((input) => {
+        input.checked = (currentProfile.volunteer_interests || []).includes(input.value);
+      });
+      document.querySelector('#profile-volunteer-mode').value = currentProfile.volunteer_mode || 'any';
+    }
   }
 
   if (cloudMode) {
@@ -238,6 +311,7 @@ function updateAccountUI() {
     }
     projectOrganization.readOnly = true;
     projectOrganization.value = currentOrganization ? currentOrganization.name : '';
+    renderMemberDashboard();
   } else {
     storageBadge.textContent = 'LOCAL · PRIVATE';
     document.querySelector('#footer-mode-label').textContent = 'A standalone community-project demo';
@@ -258,6 +332,24 @@ function showAuthMode(mode) {
   authMode = mode;
   authSigninForm.hidden = mode !== 'signin';
   authSignupForm.hidden = mode !== 'signup';
+  authResetForm.hidden = mode !== 'reset';
+  authUpdatePasswordForm.hidden = mode !== 'update-password';
+  document.querySelector('#auth-title').textContent = mode === 'signup'
+    ? 'Create your account.'
+    : mode === 'reset'
+      ? 'Reset your password.'
+      : mode === 'update-password'
+        ? 'Choose a new password.'
+        : currentUser ? 'Your account.' : 'Welcome in.';
+  document.querySelector('#auth-intro').textContent = mode === 'signup'
+    ? 'Tell us a little about yourself to get started.'
+    : mode === 'reset'
+      ? 'We’ll email you a secure link to choose a new password.'
+      : mode === 'update-password'
+        ? 'Set a new password for your Connections account.'
+        : currentUser
+          ? 'Your Connections account and community activity.'
+          : 'Sign in to join projects or manage your organization.';
   authMessage.textContent = '';
 }
 
@@ -283,19 +375,24 @@ async function loadCloudState() {
   if (!currentUser) {
     currentProfile = null;
     currentOrganization = null;
+    currentOrganizationApplication = null;
     appState = { projects: [], registrations: [], savedIds };
   } else {
     const profileResult = await backendClient.from('profiles')
-      .select('id, display_name, email, account_type')
+      .select('id, display_name, email, account_type, volunteer_interests, volunteer_mode')
       .eq('id', currentUser.id)
       .single();
     if (profileResult.error) throw profileResult.error;
     currentProfile = profileResult.data;
 
     const membershipResult = await backendClient.from('organization_members')
-      .select('organization_id, member_role, status, organization:organizations(id, name, status)')
+      .select('organization_id, member_role, status, organization:organizations(id, name, description, status)')
       .eq('user_id', currentUser.id);
     if (membershipResult.error) throw membershipResult.error;
+    const organizationMembership = membershipResult.data.find((membership) => membership.organization);
+    currentOrganizationApplication = organizationMembership
+      ? { ...organizationMembership.organization, memberStatus: organizationMembership.status }
+      : null;
     const activeMembership = membershipResult.data.find((membership) =>
       membership.status === 'active'
       && membership.organization
@@ -306,7 +403,7 @@ async function loadCloudState() {
   }
 
   const projectResult = await backendClient.from('projects')
-    .select('id, organization_id, title, category, location, date, time, hours, capacity, description, status, organization:organizations(name)')
+    .select('id, organization_id, title, category, location, date, time, hours, capacity, description, status, organization:organizations(name, description)')
     .order('date', { ascending: true });
   if (projectResult.error) throw projectResult.error;
 
@@ -320,6 +417,7 @@ async function loadCloudState() {
       organizationId: project.organization_id,
       title: project.title,
       organization: project.organization ? project.organization.name : 'Community organization',
+      organizationDescription: project.organization ? project.organization.description || '' : '',
       category: project.category,
       location: project.location,
       remote: /^(remote|online|virtual)$/i.test(project.location),
@@ -360,11 +458,20 @@ async function refreshCloudState() {
   await loadCloudState();
 }
 
-async function handleAuthState(session) {
+async function handleAuthState(session, event) {
   currentUser = session ? session.user : null;
+  if (event === 'PASSWORD_RECOVERY') {
+    passwordRecovery = true;
+    showAuthMode('update-password');
+  } else if (!session) {
+    passwordRecovery = false;
+  }
   try {
     await loadCloudState();
-    if (currentUser) {
+    if (event === 'PASSWORD_RECOVERY') {
+      if (!authDialog.open) authDialog.showModal();
+      authMessage.textContent = 'Choose a new password for your account.';
+    } else if (currentUser) {
       authMessage.textContent = currentProfile.account_type === 'organization' && !currentOrganization
         ? 'You’re signed in. Your organization application is waiting for review.'
         : 'You’re signed in.';
@@ -764,6 +871,9 @@ function openDetails(id) {
   document.querySelector('#dialog-category').textContent = `${project.category} · ${project.remote ? 'Remote' : 'In person'}`;
   document.querySelector('#dialog-title').textContent = project.title;
   document.querySelector('#dialog-organization').textContent = `A community project by ${project.organization}`;
+  const organizationDescription = document.querySelector('#dialog-organization-description');
+  organizationDescription.textContent = project.organizationDescription || '';
+  organizationDescription.hidden = !project.organizationDescription;
   document.querySelector('#dialog-description').textContent = project.description;
   document.querySelector('#dialog-location').textContent = project.location;
   document.querySelector('#dialog-time').textContent = `${formatHours(project.hours)} per volunteer`;
@@ -1087,6 +1197,20 @@ document.querySelector('#volunteer-roster').addEventListener('click', async (eve
   }
 });
 
+document.querySelector('#volunteer-project-list').addEventListener('click', async (event) => {
+  const cancelButton = event.target.closest('[data-volunteer-cancel]');
+  if (!cancelButton) return;
+  const registration = appState.registrations.find((item) => item.id === cancelButton.dataset.volunteerCancel);
+  if (!registration || !window.confirm('Cancel your sign-up for this project?')) return;
+  try {
+    const result = await backendClient.rpc('remove_registration', { p_registration_id: registration.id });
+    if (result.error) throw result.error;
+    await refreshCloudState();
+  } catch (error) {
+    reportBackendError(error, 'Could not cancel your sign-up.');
+  }
+});
+
 document.querySelector('#signup-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -1165,13 +1289,60 @@ document.querySelector('#account-button').addEventListener('click', () => {
 
 document.querySelector('#show-signup').addEventListener('click', () => showAuthMode('signup'));
 document.querySelector('#show-signin').addEventListener('click', () => showAuthMode('signin'));
+document.querySelector('#show-password-reset').addEventListener('click', () => {
+  document.querySelector('#reset-email').value = document.querySelector('#signin-email').value.trim();
+  showAuthMode('reset');
+});
+document.querySelector('#reset-back-to-signin').addEventListener('click', () => showAuthMode('signin'));
 
 document.querySelector('#signup-account-type').addEventListener('change', (event) => {
   const isOrganization = event.currentTarget.value === 'organization';
   const organizationField = document.querySelector('#signup-organization-field');
   const organizationInput = document.querySelector('#signup-organization');
+  const organizationDescriptionField = document.querySelector('#signup-organization-description-field');
+  const organizationDescription = document.querySelector('#signup-organization-description');
+  const preferenceField = document.querySelector('#signup-preferences-field');
+  const volunteerModeField = document.querySelector('#signup-volunteer-mode-field');
   organizationField.hidden = !isOrganization;
   organizationInput.required = isOrganization;
+  organizationDescriptionField.hidden = !isOrganization;
+  organizationDescription.required = isOrganization;
+  preferenceField.hidden = isOrganization;
+  volunteerModeField.hidden = isOrganization;
+});
+
+authResetForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!authResetForm.reportValidity()) return;
+  const email = document.querySelector('#reset-email').value.trim();
+  authMessage.textContent = 'Sending password reset link…';
+  try {
+    const result = await backendClient.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${window.location.pathname}`
+    });
+    if (result.error) throw result.error;
+    authMessage.textContent = 'If an account uses that email, a password reset link is on its way. Check your inbox.';
+  } catch (error) {
+    authMessage.textContent = error.message || 'Could not send a password reset email.';
+  }
+});
+
+authUpdatePasswordForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!authUpdatePasswordForm.reportValidity()) return;
+  const password = document.querySelector('#new-password').value;
+  authMessage.textContent = 'Updating your password…';
+  try {
+    const result = await backendClient.auth.updateUser({ password });
+    if (result.error) throw result.error;
+    passwordRecovery = false;
+    await handleAuthState(result.data.user ? { user: result.data.user } : null);
+    showAuthMode('account');
+    updateAccountUI();
+    authMessage.textContent = 'Your password has been updated.';
+  } catch (error) {
+    authMessage.textContent = error.message || 'Could not update your password.';
+  }
 });
 
 authSigninForm.addEventListener('submit', async (event) => {
@@ -1198,8 +1369,20 @@ authSignupForm.addEventListener('submit', async (event) => {
   const password = document.querySelector('#signup-password').value;
   const accountType = document.querySelector('#signup-account-type').value;
   const organizationName = document.querySelector('#signup-organization').value.trim();
+  const organizationDescription = document.querySelector('#signup-organization-description').value.trim();
+  const volunteerInterests = Array.from(document.querySelectorAll('input[name="signup-interest"]:checked'))
+    .map((input) => input.value);
+  const volunteerMode = document.querySelector('#signup-volunteer-mode').value;
   if (accountType === 'organization' && organizationName.length < 2) {
     authMessage.textContent = 'Enter your organization name.';
+    return;
+  }
+  if (accountType === 'organization' && organizationDescription.length < 20) {
+    authMessage.textContent = 'Tell volunteers a little more about your organization (at least 20 characters).';
+    return;
+  }
+  if (accountType === 'volunteer' && !volunteerInterests.length) {
+    authMessage.textContent = 'Choose at least one cause you’re interested in.';
     return;
   }
   authMessage.textContent = 'Creating your account…';
@@ -1212,7 +1395,10 @@ authSignupForm.addEventListener('submit', async (event) => {
         data: {
           display_name: name,
           account_type: accountType,
-          organization_name: accountType === 'organization' ? organizationName : ''
+          organization_name: accountType === 'organization' ? organizationName : '',
+          organization_description: accountType === 'organization' ? organizationDescription : '',
+          volunteer_interests: accountType === 'volunteer' ? volunteerInterests : [],
+          volunteer_mode: accountType === 'volunteer' ? volunteerMode : 'any'
         }
       }
     });
@@ -1223,14 +1409,66 @@ authSignupForm.addEventListener('submit', async (event) => {
         ? 'Account created. Your organization application is pending review.'
         : 'Account created. You can now join projects.';
     } else {
-      authMessage.textContent = 'Check your email to confirm the account, then sign in. Organization applications are reviewed before they can publish projects.';
+      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'Your organization application is reviewed before it can publish projects.' : 'Your volunteer preferences are saved to your profile.'}`;
     }
     authSignupForm.reset();
     document.querySelector('#signup-account-type').value = 'volunteer';
     document.querySelector('#signup-organization-field').hidden = true;
     document.querySelector('#signup-organization').required = false;
+    document.querySelector('#signup-organization-description-field').hidden = true;
+    document.querySelector('#signup-organization-description').required = false;
+    document.querySelector('#signup-preferences-field').hidden = false;
+    document.querySelector('#signup-volunteer-mode-field').hidden = false;
   } catch (error) {
     authMessage.textContent = error.message || 'Could not create your account.';
+  }
+});
+
+document.querySelector('#volunteer-preferences-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const message = document.querySelector('#volunteer-preferences-message');
+  if (!currentUser || !currentProfile || currentProfile.account_type !== 'volunteer') return;
+  const interests = Array.from(document.querySelectorAll('input[name="profile-interest"]:checked'))
+    .map((input) => input.value);
+  if (!interests.length) {
+    message.textContent = 'Choose at least one cause you’re interested in.';
+    return;
+  }
+  message.textContent = 'Saving your preferences…';
+  try {
+    const result = await backendClient.from('profiles').update({
+      volunteer_interests: interests,
+      volunteer_mode: document.querySelector('#profile-volunteer-mode').value
+    }).eq('id', currentUser.id).select('id').single();
+    if (result.error) throw result.error;
+    currentProfile.volunteer_interests = interests;
+    currentProfile.volunteer_mode = document.querySelector('#profile-volunteer-mode').value;
+    message.textContent = 'Your preferences have been saved.';
+  } catch (error) {
+    message.textContent = error.message || 'Could not save your preferences.';
+  }
+});
+
+document.querySelector('#organization-profile-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const message = document.querySelector('#organization-profile-message');
+  const description = document.querySelector('#organization-profile-description').value.trim();
+  if (!currentUser || !currentProfile || currentProfile.account_type !== 'organization' || !currentOrganizationApplication) return;
+  if (!event.currentTarget.reportValidity()) return;
+  message.textContent = 'Saving your organization profile…';
+  try {
+    const result = await backendClient.from('organizations')
+      .update({ description })
+      .eq('id', currentOrganizationApplication.id)
+      .select('id')
+      .maybeSingle();
+    if (result.error) throw result.error;
+    if (!result.data) throw new Error('Your organization profile could not be updated. Check your account permissions.');
+    currentOrganizationApplication.description = description;
+    if (currentOrganization) currentOrganization.description = description;
+    message.textContent = 'Your organization description has been saved.';
+  } catch (error) {
+    message.textContent = error.message || 'Could not save your organization description.';
   }
 });
 
@@ -1300,9 +1538,9 @@ async function initializeBackend() {
   appState = loadState();
   updateAccountUI();
   renderAll();
-  backendClient.auth.onAuthStateChange((_event, session) => {
+  backendClient.auth.onAuthStateChange((event, session) => {
     window.setTimeout(() => {
-      handleAuthState(session).catch((error) => reportBackendError(error, 'Could not load account data.'));
+      handleAuthState(session, event).catch((error) => reportBackendError(error, 'Could not load account data.'));
     }, 0);
   });
   try {

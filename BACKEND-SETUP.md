@@ -8,7 +8,9 @@ Create a project at [supabase.com](https://supabase.com/). In **Project Settings
 
 ## 2. Create the database and access rules
 
-In the Supabase SQL Editor, run the complete [`supabase-schema.sql`](./supabase-schema.sql) file.
+For a new Supabase project, run the complete [`supabase-schema.sql`](./supabase-schema.sql) file in the SQL Editor.
+
+For the Supabase project already connected to this site, run [`supabase-account-experience-migration.sql`](./supabase-account-experience-migration.sql) instead. It adds volunteer preferences and organization descriptions, their access rules, and visibility of a volunteer’s own past sign-ups. The migration is safe to run again.
 
 ## 3. Configure authentication
 
@@ -16,7 +18,7 @@ In **Authentication → URL Configuration**, set the Site URL to the deployed Gi
 
 `https://daksh-honnamane.github.io/Connections/`
 
-Add that same URL to the redirect URL allow-list. Keep email confirmation enabled so signups must verify their email.
+Add that same URL to the redirect URL allow-list for both email confirmation and password recovery. Keep email confirmation enabled so signups must verify their email. Check the confirmation and password recovery email templates to ensure their links use the Supabase-provided confirmation/recovery URL.
 
 ## 4. Add the public connection values
 
@@ -55,7 +57,9 @@ where organization_id = 'ORGANIZATION-UUID'
   and user_id = 'MANAGER-USER-UUID';
 ```
 
-Only approved organizations can publish projects or see their volunteers' contact details. Volunteers must create an account, verify their email, sign in, and then join projects. Accounts and registrations are stored in Supabase; saved-project preferences remain in that browser.
+Only approved organizations can publish projects or see their volunteers' contact details. Volunteers must create an account, verify their email, sign in, and then join projects. Volunteer cause and remote/in-person preferences, organization descriptions, accounts, and registrations are stored in Supabase; saved-project preferences remain in that browser.
+
+Signed-in volunteers see their own project sign-ups and can cancel them from the volunteer dashboard. Organization accounts see their organization profile and review status; only approved organizations see the organizer desk. Password recovery starts from **Forgot your password?** on the sign-in form.
 
 ## Before inviting real users
 
