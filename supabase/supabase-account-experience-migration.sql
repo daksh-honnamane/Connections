@@ -126,6 +126,63 @@ as $$
   );
 $$;
 
+create or replace function public.signup_for_project(p_project_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  project_capacity integer;
+  confirmed_count integer;
+  selected_status text;
+begin
+  if (select auth.uid()) is null then
+    raise exception 'Sign in before joining a project.';
+  end if;
+
+  if not exists (
+    select 1
+    from auth.users
+    where id = (select auth.uid())
+      and email_confirmed_at is not null
+  ) then
+    raise exception 'Verify your email before joining a project.';
+  end if;
+
+  if not exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and account_type = 'volunteer'
+  ) then
+    raise exception 'A volunteer account is required to join a project.';
+  end if;
+
+  select p.capacity into project_capacity
+  from public.projects p
+  join public.organizations o on o.id = p.organization_id
+  where p.id = p_project_id
+    and p.status = 'published'
+    and p.date >= current_date
+    and o.status = 'approved'
+  for update of p;
+
+  if not found then
+    raise exception 'This project is not available for sign-ups.';
+  end if;
+
+  select count(*) into confirmed_count
+  from public.registrations
+  where project_id = p_project_id and status = 'registered';
+
+  selected_status := case when confirmed_count < project_capacity then 'registered' else 'waitlist' end;
+
+  insert into public.registrations (project_id, user_id, status)
+  values (p_project_id, (select auth.uid()), selected_status);
+
+  return selected_status;
+end;
+$$;
+
 drop policy if exists "Published projects are public and organizers can see their own" on public.projects;
 create policy "Published projects are public and organizers can see their own"
 on public.projects for select to anon, authenticated
@@ -140,6 +197,8 @@ using (
 
 revoke all on function public.has_project_registration(uuid) from public, anon, authenticated;
 grant execute on function public.has_project_registration(uuid) to anon, authenticated;
+revoke all on function public.signup_for_project(uuid) from public, anon, authenticated;
+grant execute on function public.signup_for_project(uuid) to authenticated;
 grant select (id, display_name, email, account_type, volunteer_interests, volunteer_mode)
   on public.profiles to authenticated;
 grant update (volunteer_interests, volunteer_mode) on public.profiles to authenticated;

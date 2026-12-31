@@ -6,6 +6,8 @@ const backendConfigured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(backendSe
 let backendClient = null;
 let backendLoadError = null;
 let cloudMode = false;
+let backendReady = false;
+let backendDataError = false;
 const categoryArt = {
   Food: '<path d="M5 11h14l-1.2 7H6.2L5 11Z"></path><path d="M8 8c0-1.2.8-2 2-2m2 2c0-1.2.8-2 2-2m2 2c0-1.2.8-2 2-2"></path><path d="M7 21h10"></path>',
   Education: '<path d="M4 6.5c3.1-1.3 5.8-.8 8 1.1v12c-2.2-1.9-4.9-2.4-8-1.1v-12Zm16 0c-3.1-1.3-5.8-.8-8 1.1v12c2.2-1.9 4.9-2.4 8-1.1v-12Z"></path>',
@@ -182,6 +184,19 @@ function reportBackendError(error, fallback) {
   showToast(message || fallback);
 }
 
+function showBackendLoadError(error, fallback) {
+  const message = error && typeof error.message === 'string' ? error.message : fallback;
+  const backendErrorMessage = document.querySelector('#backend-error-message');
+  if (!cloudMode || !backendErrorMessage) return;
+  backendDataError = true;
+  backendErrorMessage.hidden = false;
+  backendErrorMessage.textContent = /column .*description does not exist/i.test(message)
+    ? 'Live projects could not load because the database is missing the organization description migration. Apply supabase-account-experience-migration.sql in the Supabase SQL Editor, then reload.'
+    : `Live data could not be loaded. Check the Supabase setup and reload. ${message || fallback}`;
+  document.querySelector('#storage-badge').textContent = 'SUPABASE · ERROR';
+  showToast(message || fallback);
+}
+
 function isManagedProject(project) {
   return !cloudMode || Boolean(currentOrganization && project.organizationId === currentOrganization.id);
 }
@@ -258,9 +273,12 @@ function updateAccountUI() {
     : currentUser
     ? 'Your Connections account and community activity.'
     : 'Sign in to join projects or manage your organization.';
-  authForms.hidden = !cloudMode || (Boolean(currentUser) && !passwordRecovery);
+  authForms.hidden = !cloudMode || Boolean(backendLoadError) || (Boolean(currentUser) && !passwordRecovery);
   authAccount.hidden = !currentUser || passwordRecovery;
-  authConfigNote.hidden = cloudMode;
+  authConfigNote.hidden = cloudMode && !backendLoadError;
+  if (backendLoadError) {
+    authConfigNote.textContent = 'The Supabase client could not load. Check your internet connection and reload; live sign-ups are unavailable until it reconnects.';
+  }
   memberDashboard.hidden = !cloudMode || !currentUser || !currentProfile;
   document.querySelector('#volunteer-dashboard').hidden = !currentUser || !currentProfile || isOrganizationAccount;
   document.querySelector('#volunteer-preferences-panel').hidden = !currentUser || !currentProfile || isOrganizationAccount;
@@ -292,7 +310,7 @@ function updateAccountUI() {
         ? 'Your organization is approved. A clear profile helps volunteers understand your work.'
         : isSuspended
           ? 'Organization access is suspended. Contact the site administrator if you think this is a mistake.'
-          : 'Your organization application is pending manual review by the site administrator. Project management unlocks after approval.';
+          : 'Verify your email using the link from Connections, then wait for the site administrator to review your application. Project management unlocks after approval.';
       document.querySelector('#organization-profile-description').value = organization ? organization.description || '' : '';
     } else if (currentProfile) {
       document.querySelectorAll('input[name="profile-interest"]').forEach((input) => {
@@ -303,7 +321,9 @@ function updateAccountUI() {
   }
 
   if (cloudMode) {
-    storageBadge.textContent = 'SUPABASE · LIVE';
+    storageBadge.textContent = backendDataError
+      ? 'SUPABASE · ERROR'
+      : backendReady ? 'SUPABASE · LIVE' : 'SUPABASE · CONNECTING';
     document.querySelector('#footer-mode-label').textContent = 'Community volunteer platform · hosted data';
     document.querySelector('#report-footnote').textContent = 'Volunteer accounts, organization projects, and sign-ups are stored in Supabase. Saved projects remain in this browser.';
     document.querySelector('.demo-note').textContent = 'Live project listings are provided by approved community organizations.';
@@ -317,7 +337,7 @@ function updateAccountUI() {
     if (!currentUser) {
       organizerStatus.textContent = 'Sign in with an approved organization account to create projects and manage volunteer rosters.';
     } else if (currentProfile && currentProfile.account_type === 'organization' && !currentOrganization) {
-      organizerStatus.textContent = 'Your organization application is pending manual review by the site administrator. Project management becomes available after approval.';
+      organizerStatus.textContent = 'Verify your email using the link from Connections, then wait for the site administrator to review your organization application. Project management becomes available after approval.';
     } else if (!currentProfile || currentProfile.account_type !== 'organization') {
       organizerStatus.textContent = 'The organizer desk is for approved organization accounts. Volunteer accounts can browse projects and join a shift.';
     }
@@ -335,7 +355,7 @@ function updateAccountUI() {
     projectOrganization.readOnly = false;
     document.querySelector('#report-footnote').textContent = 'All data is stored in this browser only. Sample projects are examples; locally added project and volunteer data stays on this device.';
     document.querySelector('#signup-help').textContent = 'Your sign-up stays in this browser; this demo doesn’t send your details anywhere.';
-    document.querySelector('#dialog-disclaimer').textContent = 'Sample project only — check with the group for current details.';
+    document.querySelector('#dialog-disclaimer').textContent = 'Sample project only. Check with the group for current details.';
   }
 }
 
@@ -344,10 +364,6 @@ function showAuthMode(mode) {
   authSigninForm.hidden = mode !== 'signin';
   authSignupForm.hidden = mode !== 'signup';
   authResetForm.hidden = mode !== 'reset';
-}
-
-function getAuthRedirectUrl() {
-  return new URL('../', window.location.href).href;
   authUpdatePasswordForm.hidden = mode !== 'update-password';
   document.querySelector('#auth-title').textContent = mode === 'signup'
     ? 'Create your account.'
@@ -366,6 +382,10 @@ function getAuthRedirectUrl() {
           ? 'Your Connections account and community activity.'
           : 'Sign in to join projects or manage your organization.';
   authMessage.textContent = '';
+}
+
+function getAuthRedirectUrl() {
+  return new URL('../', window.location.href).href;
 }
 
 function openAuthDialog(mode) {
@@ -464,13 +484,22 @@ async function loadCloudState() {
   }
 
   appState = { projects, registrations, savedIds };
+  backendReady = true;
+  backendDataError = false;
+  document.querySelector('#backend-error-message').hidden = true;
+  document.querySelector('#backend-error-message').textContent = '';
   renderAll();
   updateAccountUI();
 }
 
 async function refreshCloudState() {
   if (!cloudMode) return;
-  await loadCloudState();
+  try {
+    await loadCloudState();
+  } catch (error) {
+    showBackendLoadError(error, 'Could not load live project data.');
+    throw error;
+  }
 }
 
 async function handleAuthState(session, event) {
@@ -488,13 +517,13 @@ async function handleAuthState(session, event) {
       authMessage.textContent = 'Choose a new password for your account.';
     } else if (currentUser) {
       authMessage.textContent = currentProfile.account_type === 'organization' && !currentOrganization
-        ? 'You’re signed in. The site administrator must manually review your organization application before organizer tools are available.'
+        ? 'You’re signed in. Verify your email if you have not already; the site administrator must review your organization application before organizer tools are available.'
         : 'You’re signed in.';
     } else {
       authMessage.textContent = '';
     }
   } catch (error) {
-    reportBackendError(error, 'Could not load your account data.');
+    showBackendLoadError(error, 'Could not load your account data.');
     updateAccountUI();
   }
 }
@@ -645,6 +674,7 @@ function matchingProjects() {
   const keyword = currentSearch.keyword.toLocaleLowerCase();
   const location = currentSearch.location.toLocaleLowerCase();
   const matches = appState.projects.filter((project) => {
+    if (cloudMode && project.date < localDateAfter(0)) return false;
     const searchableText = [
       project.title,
       project.organization,
@@ -695,7 +725,7 @@ function createProjectCard(project) {
         </div>
         <div class="card-footer">
           <span class="card-date">${escapeHtml(formatDate(project.date))} · ${escapeHtml(formatTime(project.time))} · ${openSpots} spots</span>
-          <button class="details-button" type="button" data-details="${escapeHtml(project.id)}">Join project <span aria-hidden="true">↗</span></button>
+          <button class="details-button" type="button" data-details="${escapeHtml(project.id)}">Join project</button>
         </div>
       </div>
     </article>`;
@@ -776,7 +806,7 @@ function renderRoster() {
     return `<tr>
       <td><strong>${escapeHtml(registration.name)}</strong><span class="table-subtext">${escapeHtml(registration.email)}</span></td>
       <td><span class="status-pill${isWaitlisted ? ' status-waitlist' : ''}">${status}</span></td>
-      <td>${registration.attended ? 'Present' : '—'}</td>
+      <td>${registration.attended ? 'Present' : 'Not checked in'}</td>
       <td class="row-actions">${action}<button class="mini-button mini-danger" type="button" data-registration-remove="${escapeHtml(registration.id)}" aria-label="Remove ${escapeHtml(registration.name)}">Remove</button></td>
     </tr>`;
   }).join('');
@@ -833,7 +863,7 @@ function renderAll() {
 function setProjectFormMode(isEditing) {
   document.querySelector('#project-form-title').textContent = isEditing ? 'Edit community project' : 'Add a community project';
   document.querySelector('#project-form-submit').innerHTML = isEditing
-    ? 'Save changes <span aria-hidden="true">✓</span>'
+    ? 'Save changes'
     : 'Add project <span aria-hidden="true">+</span>';
   document.querySelector('#cancel-project-edit').hidden = !isEditing;
 }
@@ -841,6 +871,7 @@ function setProjectFormMode(isEditing) {
 function resetProjectForm() {
   projectForm.reset();
   document.querySelector('#project-id').value = '';
+  document.querySelector('#project-date').min = localDateAfter(0);
   document.querySelector('#project-hours').value = '2';
   document.querySelector('#project-capacity').value = '12';
   projectFormMessage.textContent = '';
@@ -855,6 +886,7 @@ function editProject(id) {
   }
 
   document.querySelector('#project-id').value = project.id;
+  document.querySelector('#project-date').min = project.date;
   document.querySelector('#project-name').value = project.title;
   document.querySelector('#project-organization').value = currentOrganization
     ? currentOrganization.name
@@ -1259,6 +1291,8 @@ document.querySelector('#signup-form').addEventListener('submit', async (event) 
     } catch (error) {
       message.textContent = /duplicate key|already exists/i.test(error.message || '')
         ? 'This account is already signed up for the project.'
+        : /verify your email/i.test(error.message || '')
+          ? 'Verify your email address before joining a project.'
         : error.message || 'Could not save your sign-up.';
       reportBackendError(error, 'Could not save your sign-up.');
     }
@@ -1422,10 +1456,10 @@ authSignupForm.addEventListener('submit', async (event) => {
     if (result.data.session) {
       await handleAuthState(result.data.session);
       authMessage.textContent = accountType === 'organization'
-        ? 'Account created. The site administrator will manually review your organization application before organizer tools are available.'
+        ? 'Account created. Check your email and verify your address. The site administrator will then review your organization application before organizer tools are available.'
         : 'Account created. You can now join projects.';
     } else {
-      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'The site administrator reviews organization applications before they can publish projects.' : 'Your volunteer preferences are saved to your profile.'}`;
+      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'The site administrator manually reviews organization applications before organizer tools are available.' : 'Your volunteer preferences are saved to your profile.'}`;
     }
     authSignupForm.reset();
     document.querySelector('#signup-account-type').value = 'volunteer';
@@ -1547,11 +1581,16 @@ async function initializeBackend() {
     backendClient = createClient(backendSettings.supabaseUrl, backendSettings.supabasePublishableKey);
   } catch (error) {
     backendLoadError = error;
-    showToast('Supabase could not load. The site is still running in local demo mode.');
+    cloudMode = true;
+    appState = loadState();
+    updateAccountUI();
+    renderAll();
+    showBackendLoadError(error, 'Supabase could not load.');
     return;
   }
 
   cloudMode = true;
+  backendReady = false;
   appState = loadState();
   updateAccountUI();
   renderAll();
@@ -1565,7 +1604,7 @@ async function initializeBackend() {
     if (error) throw error;
     await handleAuthState(data.session);
   } catch (error) {
-    reportBackendError(error, 'Could not connect to Supabase.');
+    showBackendLoadError(error, 'Could not connect to Supabase.');
   }
 }
 

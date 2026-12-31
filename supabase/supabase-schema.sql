@@ -250,6 +250,15 @@ begin
   end if;
 
   if not exists (
+    select 1
+    from auth.users
+    where id = (select auth.uid())
+      and email_confirmed_at is not null
+  ) then
+    raise exception 'Verify your email before joining a project.';
+  end if;
+
+  if not exists (
     select 1 from public.profiles
     where id = (select auth.uid()) and account_type = 'volunteer'
   ) then
@@ -261,6 +270,7 @@ begin
   join public.organizations o on o.id = p.organization_id
   where p.id = p_project_id
     and p.status = 'published'
+    and p.date >= current_date
     and o.status = 'approved'
   for update of p;
 
