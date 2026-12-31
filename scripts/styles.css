@@ -138,8 +138,8 @@ a { color: inherit; }
 .results-meta p strong { color: var(--forest); }
 .clear-filters { padding: 4px 0; border: 0; background: transparent; color: #9b653b; font-size: 10px; font-weight: 800; cursor: pointer; }
 .clear-filters:hover { text-decoration: underline; text-underline-offset: 3px; }
-.opportunity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.opportunity-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(184,137,95,.48); border-radius: 5px; background: var(--white); box-shadow: 0 4px 16px rgba(74,48,35,.07); transition: transform 170ms ease, box-shadow 170ms ease; }
+.opportunity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 19px; }
+.opportunity-card { display: flex; flex-direction: column; max-width: 360px; min-width: 0; width: 100%; justify-self: center; overflow: hidden; border: 1px solid rgba(184,137,95,.48); border-radius: 5px; background: var(--white); box-shadow: 0 4px 16px rgba(74,48,35,.07); transition: transform 170ms ease, box-shadow 170ms ease; }
 .opportunity-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(74,48,35,.15); }
 .card-illustration { position: relative; display: grid; height: 120px; overflow: hidden; place-items: center; }
 .card-illustration::before, .card-illustration::after { position: absolute; border: 1px solid rgba(74,48,35,.13); border-radius: 50%; content: ""; }
@@ -152,7 +152,7 @@ a { color: inherit; }
 .save-button:hover, .save-button.is-saved { background: var(--forest); color: var(--leaf); }
 .save-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .save-button.is-saved svg { fill: var(--leaf); }
-.card-body { display: flex; flex: 1; flex-direction: column; padding: 13px 14px 12px; }
+.card-body { display: flex; flex: 1; flex-direction: column; padding: 12px 14px 11px; }
 .card-organization { margin: 0 0 4px; color: #7c6f64; font-size: 9px; font-weight: 700; letter-spacing: .035em; }
 .card-title { margin: 0; color: var(--forest); font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: -.04em; line-height: 1.35; }
 .card-description { margin: 9px 0 15px; color: #6f655c; font-size: 10px; line-height: 1.7; }
@@ -176,7 +176,7 @@ a { color: inherit; }
 .how-heading h2 { font-size: clamp(37px, 4.4vw, 50px); }
 .how-heading > p:last-child { margin: 13px 0 0; color: var(--muted); font-size: 12px; }
 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
-.step-card { position: relative; min-height: 170px; padding: 18px 20px; overflow: hidden; border: 1px solid #e4d7c9; border-radius: 5px; background: var(--paper); }
+.step-card { position: relative; min-height: 150px; padding: 18px 20px; overflow: hidden; border: 1px solid #e4d7c9; border-radius: 5px; background: var(--paper); }
 .step-card h3 { margin: 0; color: var(--forest); font-family: var(--display); font-size: 17px; letter-spacing: -.04em; }
 .step-icon { width: 34px; height: 34px; margin-top: 11px; fill: none; stroke: #a66a3e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -294,7 +294,7 @@ a { color: inherit; }
   .category-filters { gap: 6px; margin-top: 17px; }
   .category-chip { gap: 6px; padding: 7px 9px; font-size: 9px; }
   .opportunity-grid { grid-template-columns: 1fr; gap: 14px; }
-  .card-illustration { height: 120px; }
+  .card-illustration { height: 145px; }
   .card-body { padding-inline: 15px; }
   .card-description { font-size: 11px; }
   .how-heading { margin-bottom: 27px; }
