@@ -193,7 +193,6 @@ function showBackendLoadError(error, fallback) {
   backendErrorMessage.textContent = /column .*description does not exist/i.test(message)
     ? 'Live projects could not load because the database is missing the organization description migration. Apply supabase-account-experience-migration.sql in the Supabase SQL Editor, then reload.'
     : `Live data could not be loaded. Check the Supabase setup and reload. ${message || fallback}`;
-  document.querySelector('#storage-badge').textContent = 'SUPABASE · ERROR';
   showToast(message || fallback);
 }
 
@@ -260,7 +259,6 @@ function updateAccountUI() {
   const managementReport = document.querySelector('#management-report');
   const organizerStatus = document.querySelector('#organizer-status');
   const projectOrganization = document.querySelector('#project-organization');
-  const storageBadge = document.querySelector('#storage-badge');
   const memberDashboard = document.querySelector('#member-dashboard');
   const isOrganizationAccount = Boolean(currentProfile && currentProfile.account_type === 'organization');
   document.body.classList.toggle('is-org-session', isOrganizationAccount);
@@ -326,9 +324,6 @@ function updateAccountUI() {
   }
 
   if (cloudMode) {
-    storageBadge.textContent = backendDataError
-      ? 'SUPABASE · ERROR'
-      : backendReady ? 'SUPABASE · LIVE' : 'SUPABASE · CONNECTING';
     document.querySelector('#signup-help').textContent = 'Sign in with a volunteer account to register. Your organization will receive your name and email.';
     document.querySelector('#demo-signup-fields').hidden = true;
     document.querySelector('#dialog-disclaimer').textContent = 'Check with the organization for current details before attending.';
@@ -347,7 +342,6 @@ function updateAccountUI() {
     projectOrganization.value = currentOrganization ? currentOrganization.name : '';
     renderMemberDashboard();
   } else {
-    storageBadge.textContent = 'CONNECTIONS';
     document.querySelector('#demo-signup-fields').hidden = false;
     organizerWorkspace.hidden = false;
     managementReport.hidden = false;
