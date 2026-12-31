@@ -85,3 +85,25 @@ To suspend an organization, set its `status` and manager membership `status` to 
 - Never put a Supabase service-role or secret key in browser code.
 
 Configure GitHub Pages and Supabase Authentication redirects, email confirmations, and production SMTP before inviting real users.
+
+## Custom domain
+
+The repository includes a `CNAME` file for `connectionsvolunteer.org`.
+
+In the DNS settings for the domain registrar, configure:
+
+- A root `A` record for `@` pointing to `185.199.108.153`
+- A root `A` record for `@` pointing to `185.199.109.153`
+- A root `A` record for `@` pointing to `185.199.110.153`
+- A root `A` record for `@` pointing to `185.199.111.153`
+- A `CNAME` record for `www` pointing to `daksh-honnamane.github.io`
+
+Then open **GitHub → Repository Settings → Pages**, confirm `connectionsvolunteer.org` is set as the custom domain, and enable **Enforce HTTPS** after GitHub's DNS check succeeds.
+
+In **Supabase → Authentication → URL Configuration**:
+
+- Set Site URL to `https://connectionsvolunteer.org/`
+- Add `https://connectionsvolunteer.org/` to Redirect URLs
+- Add `https://connectionsvolunteer.org/scripts/index.html` to Redirect URLs
+
+DNS propagation may take from a few minutes to several hours. Do not enable HTTPS in Pages until GitHub shows that the DNS check has passed.
