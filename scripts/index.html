@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#302117">
   <meta name="description" content="Find local volunteer projects, connect with community organizations, and track service activity with Connections.">
   <meta name="apple-mobile-web-app-title" content="Connections">
+  <link rel="manifest" href="../manifest.webmanifest">
   <title>Connections</title>
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230-2">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=20261230-2">
-  <link rel="stylesheet" href="styles.css?v=20261230-4">
+  <link rel="stylesheet" href="styles.css?v=20261230-8">
   <script src="../supabase/backend-config.js?v=20261230-2"></script>
-  <script src="script.js?v=20261230-5" defer></script>
+  <script src="script.js?v=20261230-8" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -360,7 +361,10 @@
               <h3 id="report-title">Impact report</h3>
               <p>A quick report of project capacity, sign-ups, attendance, and volunteer time.</p>
             </div>
-            <button class="button button-dark report-print" id="print-report" type="button">Print report</button>
+            <div class="report-heading-actions">
+              <button class="button button-dark report-print" id="print-report" type="button">Print report</button>
+              <button class="button button-outline report-export" id="export-report" type="button">Export CSV</button>
+            </div>
           </div>
           <div class="report-metrics" aria-label="Report summary">
             <div><span>Projects listed</span><strong id="report-projects">0</strong></div>
@@ -414,7 +418,13 @@
             <input id="signin-email" name="email" type="email" required maxlength="120" autocomplete="email">
           </label>
           <label class="form-field" for="signin-password">Password
-            <input id="signin-password" name="password" type="password" required minlength="8" autocomplete="current-password">
+            <span class="password-input">
+              <input id="signin-password" name="password" type="password" required minlength="8" autocomplete="current-password">
+              <button class="password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false" aria-controls="signin-password">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><g data-eye-open><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g data-eye-closed hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><path d="m3 3 18 18"></path></g></svg>
+                <span class="sr-only">Show password</span>
+              </button>
+            </span>
           </label>
           <button class="button button-dark" type="submit">Sign in</button>
           <button class="auth-switch" id="show-password-reset" type="button">Forgot your password?</button>
@@ -429,7 +439,13 @@
         </form>
         <form class="auth-form" id="auth-update-password-form" hidden>
           <label class="form-field" for="new-password">New password
-            <input id="new-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+            <span class="password-input">
+              <input id="new-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+              <button class="password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false" aria-controls="new-password">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><g data-eye-open><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g data-eye-closed hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><path d="m3 3 18 18"></path></g></svg>
+                <span class="sr-only">Show password</span>
+              </button>
+            </span>
           </label>
           <button class="button button-dark" type="submit">Update password</button>
         </form>
@@ -441,7 +457,13 @@
             <input id="signup-email" name="email" type="email" required maxlength="120" autocomplete="email">
           </label>
           <label class="form-field" for="signup-password">Password
-            <input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+            <span class="password-input">
+              <input id="signup-password" name="password" type="password" required minlength="8" autocomplete="new-password">
+              <button class="password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false" aria-controls="signup-password">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><g data-eye-open><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g data-eye-closed hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><path d="m3 3 18 18"></path></g></svg>
+                <span class="sr-only">Show password</span>
+              </button>
+            </span>
           </label>
           <label class="form-field" for="signup-account-type">I’m joining as
             <select id="signup-account-type" name="accountType" required>
@@ -452,27 +474,10 @@
           <label class="form-field" id="signup-organization-field" for="signup-organization" hidden>Organization name
             <input id="signup-organization" name="organization" type="text" minlength="2" maxlength="100">
           </label>
-          <fieldset class="preference-fieldset" id="signup-preferences-field">
-            <legend>Which causes are you interested in?</legend>
-            <div class="preference-options">
-              <label><input type="checkbox" name="signup-interest" value="Food"> Food &amp; neighbors</label>
-              <label><input type="checkbox" name="signup-interest" value="Education"> Learning</label>
-              <label><input type="checkbox" name="signup-interest" value="Environment"> Green spaces</label>
-              <label><input type="checkbox" name="signup-interest" value="Community"> Community</label>
-            </div>
-          </fieldset>
-          <label class="form-field" id="signup-volunteer-mode-field" for="signup-volunteer-mode">How would you like to volunteer?
-            <select id="signup-volunteer-mode" name="volunteerMode">
-              <option value="any">In person or remote</option>
-              <option value="in_person">In person</option>
-              <option value="remote">Remote</option>
-            </select>
-          </label>
           <label class="form-field" id="signup-organization-description-field" for="signup-organization-description" hidden>What does your organization do?
             <textarea id="signup-organization-description" name="organizationDescription" rows="3" minlength="20" maxlength="500" placeholder="Describe your mission and the community you serve."></textarea>
           </label>
           <p class="auth-privacy" id="organization-review-help" hidden>To verify your organization, sign up with an email you can access and confirm the link sent by Connections. Then the site administrator manually reviews your application. Sign in to check its status; the organizer desk unlocks after approval. If you do not see the email, check your spam folder.</p>
-          <p class="auth-privacy">Your name, email, and volunteer preferences are stored in Connections; only you can see your preferences. Approved organizations can see your name and email when you join their project. Approved organization names and descriptions are visible to volunteers. Organization accounts are reviewed before they can publish projects or view volunteer contact details.</p>
           <button class="button button-dark" type="submit">Create account</button>
           <button class="auth-switch" id="show-signin" type="button">Already have an account? Sign in</button>
         </form>

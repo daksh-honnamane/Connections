@@ -1,0 +1,24 @@
+{
+  "name": "Connections",
+  "short_name": "Connections",
+  "description": "A community volunteer project platform for nonprofits and volunteers.",
+  "start_url": "./scripts/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ee",
+  "theme_color": "#302117",
+  "icons": [
+    {
+      "src": "./assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1338,6 +1338,18 @@ document.querySelector('#account-button').addEventListener('click', () => {
 
 document.querySelector('#show-signup').addEventListener('click', () => showAuthMode('signup'));
 document.querySelector('#show-signin').addEventListener('click', () => showAuthMode('signin'));
+document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+  const passwordInput = document.getElementById(button.getAttribute('aria-controls'));
+  button.addEventListener('click', () => {
+    const shouldShowPassword = passwordInput.type === 'password';
+    passwordInput.type = shouldShowPassword ? 'text' : 'password';
+    button.setAttribute('aria-label', shouldShowPassword ? 'Hide password' : 'Show password');
+    button.setAttribute('aria-pressed', String(shouldShowPassword));
+    button.querySelector('[data-eye-open]').hidden = shouldShowPassword;
+    button.querySelector('[data-eye-closed]').hidden = !shouldShowPassword;
+    button.querySelector('.sr-only').textContent = shouldShowPassword ? 'Hide password' : 'Show password';
+  });
+});
 document.querySelector('#show-password-reset').addEventListener('click', () => {
   document.querySelector('#reset-email').value = document.querySelector('#signin-email').value.trim();
   showAuthMode('reset');
@@ -1351,14 +1363,10 @@ document.querySelector('#signup-account-type').addEventListener('change', (event
   const organizationDescriptionField = document.querySelector('#signup-organization-description-field');
   const organizationDescription = document.querySelector('#signup-organization-description');
   document.querySelector('#organization-review-help').hidden = !isOrganization;
-  const preferenceField = document.querySelector('#signup-preferences-field');
-  const volunteerModeField = document.querySelector('#signup-volunteer-mode-field');
   organizationField.hidden = !isOrganization;
   organizationInput.required = isOrganization;
   organizationDescriptionField.hidden = !isOrganization;
   organizationDescription.required = isOrganization;
-  preferenceField.hidden = isOrganization;
-  volunteerModeField.hidden = isOrganization;
 });
 
 authResetForm.addEventListener('submit', async (event) => {
@@ -1420,19 +1428,12 @@ authSignupForm.addEventListener('submit', async (event) => {
   const accountType = document.querySelector('#signup-account-type').value;
   const organizationName = document.querySelector('#signup-organization').value.trim();
   const organizationDescription = document.querySelector('#signup-organization-description').value.trim();
-  const volunteerInterests = Array.from(document.querySelectorAll('input[name="signup-interest"]:checked'))
-    .map((input) => input.value);
-  const volunteerMode = document.querySelector('#signup-volunteer-mode').value;
   if (accountType === 'organization' && organizationName.length < 2) {
     authMessage.textContent = 'Enter your organization name.';
     return;
   }
   if (accountType === 'organization' && organizationDescription.length < 20) {
     authMessage.textContent = 'Tell volunteers a little more about your organization (at least 20 characters).';
-    return;
-  }
-  if (accountType === 'volunteer' && !volunteerInterests.length) {
-    authMessage.textContent = 'Choose at least one cause you’re interested in.';
     return;
   }
   authMessage.textContent = 'Creating your account…';
@@ -1446,9 +1447,7 @@ authSignupForm.addEventListener('submit', async (event) => {
           display_name: name,
           account_type: accountType,
           organization_name: accountType === 'organization' ? organizationName : '',
-          organization_description: accountType === 'organization' ? organizationDescription : '',
-          volunteer_interests: accountType === 'volunteer' ? volunteerInterests : [],
-          volunteer_mode: accountType === 'volunteer' ? volunteerMode : 'any'
+          organization_description: accountType === 'organization' ? organizationDescription : ''
         }
       }
     });
@@ -1459,7 +1458,7 @@ authSignupForm.addEventListener('submit', async (event) => {
         ? 'Account created. Check your email and verify your address. The site administrator will then review your organization application before organizer tools are available.'
         : 'Account created. You can now join projects.';
     } else {
-      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'The site administrator manually reviews organization applications before organizer tools are available.' : 'Your volunteer preferences are saved to your profile.'}`;
+      authMessage.textContent = `Check your email to verify your address, then sign in. ${accountType === 'organization' ? 'The site administrator manually reviews organization applications before organizer tools are available.' : 'Your account is ready for sign-in after email verification.'}`;
     }
     authSignupForm.reset();
     document.querySelector('#signup-account-type').value = 'volunteer';
@@ -1468,8 +1467,6 @@ authSignupForm.addEventListener('submit', async (event) => {
     document.querySelector('#signup-organization-description-field').hidden = true;
     document.querySelector('#signup-organization-description').required = false;
     document.querySelector('#organization-review-help').hidden = true;
-    document.querySelector('#signup-preferences-field').hidden = false;
-    document.querySelector('#signup-volunteer-mode-field').hidden = false;
   } catch (error) {
     authMessage.textContent = error.message || 'Could not create your account.';
   }
@@ -1551,6 +1548,38 @@ dialog.addEventListener('click', (event) => {
 });
 
 document.querySelector('#print-report').addEventListener('click', () => window.print());
+document.querySelector('#export-report').addEventListener('click', () => {
+  const projects = managedProjects();
+  const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+  const header = ['Project', 'Organization', 'Date', 'Time', 'Capacity', 'Confirmed', 'Waitlisted', 'Attended', 'Volunteer hours'];
+  const rows = projects.map((project) => {
+    const registrations = projectSignups(project.id);
+    const confirmed = registrations.filter((registration) => registration.status === 'registered').length;
+    const waitlisted = registrations.filter((registration) => registration.status === 'waitlist').length;
+    const attended = registrations.filter((registration) => registration.status === 'registered' && registration.attended).length;
+    return [
+      project.title,
+      project.organization,
+      project.date,
+      formatTime(project.time),
+      project.capacity,
+      confirmed,
+      waitlisted,
+      attended,
+      attended * Number(project.hours)
+    ].map(csvCell).join(',');
+  });
+  const csv = `\ufeff${[header.map(csvCell).join(','), ...rows].join('\r\n')}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = `connections-impact-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(download);
+  download.click();
+  download.remove();
+  URL.revokeObjectURL(url);
+  showToast('Impact report exported as CSV.');
+});
 
 const menuToggle = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('#primary-nav');
@@ -1609,3 +1638,11 @@ async function initializeBackend() {
 }
 
 initializeBackend();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('../service-worker.js').catch(() => {
+      showToast('Offline backup could not be installed. Connect to the internet before presenting.');
+    });
+  });
+}
