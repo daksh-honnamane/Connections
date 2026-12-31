@@ -264,7 +264,6 @@ function updateAccountUI() {
   const memberDashboard = document.querySelector('#member-dashboard');
   const isOrganizationAccount = Boolean(currentProfile && currentProfile.account_type === 'organization');
   document.body.classList.toggle('is-org-session', isOrganizationAccount);
-  document.querySelector('.hero').hidden = isOrganizationAccount;
   document.querySelector('.search-band').hidden = isOrganizationAccount;
   document.querySelector('.how-section').hidden = isOrganizationAccount;
   document.querySelector('.opportunities-section').hidden = isOrganizationAccount;
@@ -330,7 +329,6 @@ function updateAccountUI() {
     storageBadge.textContent = backendDataError
       ? 'SUPABASE · ERROR'
       : backendReady ? 'SUPABASE · LIVE' : 'SUPABASE · CONNECTING';
-    document.querySelector('#report-footnote').textContent = 'Volunteer accounts, organization projects, and sign-ups are stored in Supabase. Saved projects remain in this browser.';
     document.querySelector('#signup-help').textContent = 'Sign in with a volunteer account to register. Your organization will receive your name and email.';
     document.querySelector('#demo-signup-fields').hidden = true;
     document.querySelector('#dialog-disclaimer').textContent = 'Check with the organization for current details before attending.';
@@ -349,15 +347,14 @@ function updateAccountUI() {
     projectOrganization.value = currentOrganization ? currentOrganization.name : '';
     renderMemberDashboard();
   } else {
-    storageBadge.textContent = 'LOCAL · PRIVATE';
+    storageBadge.textContent = 'CONNECTIONS';
     document.querySelector('#demo-signup-fields').hidden = false;
     organizerWorkspace.hidden = false;
     managementReport.hidden = false;
     organizerStatus.hidden = true;
     projectOrganization.readOnly = false;
-    document.querySelector('#report-footnote').textContent = 'All data is stored in this browser only. Sample projects are examples; locally added project and volunteer data stays on this device.';
-    document.querySelector('#signup-help').textContent = 'Your sign-up stays in this browser; this demo doesn’t send your details anywhere.';
-    document.querySelector('#dialog-disclaimer').textContent = 'Sample project only. Check with the group for current details.';
+    document.querySelector('#signup-help').textContent = 'Sign in with a volunteer account to register.';
+    document.querySelector('#dialog-disclaimer').textContent = 'Check with the organization for current details before attending.';
   }
 }
 
@@ -579,7 +576,7 @@ function loadState() {
       savedIds: stored.savedIds.filter((id) => typeof id === 'string' && projectIds.has(id))
     };
   } catch (error) {
-    showToast('Saved data could not be loaded. The sample projects are still available.');
+    showToast('Saved data could not be loaded. Available projects are still shown.');
     return { projects: sampleProjects, registrations: [], savedIds: [] };
   }
 }

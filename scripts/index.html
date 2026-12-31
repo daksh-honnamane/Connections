@@ -10,9 +10,9 @@
   <title>Connections</title>
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230-2">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=20261230-2">
-  <link rel="stylesheet" href="styles.css?v=20261230-17">
+  <link rel="stylesheet" href="styles.css?v=20261230-18">
   <script src="../supabase/backend-config.js?v=20261230-2"></script>
-  <script src="script.js?v=20261230-17" defer></script>
+  <script src="script.js?v=20261230-18" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -261,7 +261,7 @@
       <div class="page-width">
         <div class="organizer-heading">
           <div>
-            <p class="eyebrow">THE ORGANIZER DESK <span class="local-badge" id="storage-badge">LOCAL · PRIVATE</span></p>
+            <p class="eyebrow">THE ORGANIZER DESK <span class="local-badge" id="storage-badge">SUPABASE · LIVE</span></p>
             <h2 id="organizer-title">Organization <span>workspace.</span></h2>
             <p class="section-intro">Create a project, manage sign-ups, keep track of attendance, and see the hours your community puts in.</p>
           </div>
@@ -374,12 +374,7 @@
               <tbody id="report-rows"></tbody>
             </table>
           </div>
-          <p class="report-footnote" id="report-footnote">All data is stored in this browser only. Sample projects are examples; locally added project and volunteer data stays on this device.</p>
         </section>
-
-        <aside class="build-rationale" aria-label="Design and technology rationale">
-          <div><strong>How the site is built</strong><p>Connections uses HTML for clear forms, CSS for a responsive layout, and JavaScript for validation, project data, sign-ups, and reports. Keyboard navigation, visible focus, form labels, and simple language are built into the workflow. When configured, Supabase securely stores accounts and community project data.</p></div>
-        </aside>
       </div>
     </section>
   </main>
@@ -498,10 +493,10 @@
         <div><dt>When</dt><dd id="dialog-date"></dd></div>
         <div><dt>Available places</dt><dd id="dialog-availability"></dd></div>
       </dl>
-      <p class="dialog-disclaimer" id="dialog-disclaimer">Sample project only. Check with the group for current details.</p>
+      <p class="dialog-disclaimer" id="dialog-disclaimer">Check with the organization for current details before attending.</p>
       <form class="signup-form" id="signup-form">
         <h3>Join this project</h3>
-        <p id="signup-help">Your sign-up stays in this browser; this demo doesn’t send your details anywhere.</p>
+        <p id="signup-help">Sign in with a volunteer account to register.</p>
         <div class="signup-fields" id="demo-signup-fields">
           <label for="volunteer-name">Your name
             <input id="volunteer-name" name="name" type="text" required minlength="2" maxlength="60" autocomplete="name">
