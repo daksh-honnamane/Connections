@@ -113,7 +113,7 @@ a { color: inherit; }
 .form-message:empty { display: none; }
 
 .opportunities-section { background: var(--paper); }
-.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 39px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 29px; }
 .section-heading h2, .how-heading h2, .community-copy h2 { margin: 0; font-family: var(--display); font-size: clamp(35px, 4.5vw, 52px); font-weight: 800; letter-spacing: -.07em; line-height: 1.08; }
 .section-heading h2 span, .how-heading h2 span { color: #a66a3e; }
 .section-intro { max-width: 590px; margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
@@ -178,7 +178,7 @@ a { color: inherit; }
 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
 .step-card { position: relative; min-height: 224px; padding: 22px 23px; overflow: hidden; border: 1px solid #e4d7c9; border-radius: 5px; background: var(--paper); }
 .step-card h3 { margin: 0; color: var(--forest); font-family: var(--display); font-size: 17px; letter-spacing: -.04em; }
-.step-card p { max-width: 290px; margin: 8px 0 0; color: #6f655c; font-size: 10px; line-height: 1.7; }
+.step-icon { width: 34px; height: 34px; margin-top: 11px; fill: none; stroke: #a66a3e; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .community-section { padding: 86px 0; overflow: hidden; background: var(--paper); color: var(--ink); }
 .community-inner { display: grid; grid-template-columns: .7fr 1.1fr .8fr; align-items: center; gap: 53px; }
@@ -201,7 +201,6 @@ a { color: inherit; }
 .footer-brand .brand-period { color: var(--leaf); }
 .back-to-top { color: var(--leaf); font-size: 10px; font-weight: 800; text-decoration: none; }
 .back-to-top:hover { text-decoration: underline; }
-.footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.15); color: #c7b5a3; font-size: 8px; }
 
 .opportunity-dialog { position: fixed; width: min(610px, calc(100% - 32px)); max-height: min(88vh, 740px); padding: 0; overflow: auto; border: 1px solid rgba(184,137,95,.65); border-radius: 5px; background: var(--paper); color: var(--ink); box-shadow: 0 25px 90px rgba(43,33,24,.3); }
 .opportunity-dialog::backdrop { background: rgba(38,25,17,.72); backdrop-filter: blur(3px); }
@@ -309,7 +308,6 @@ a { color: inherit; }
   .community-aside p { max-width: 360px; font-size: 15px; }
   .footer-main { align-items: flex-start; flex-wrap: wrap; gap: 13px 20px; }
   .back-to-top { margin-left: auto; }
-  .footer-bottom { flex-direction: column; gap: 5px; }
   .dialog-art { height: 145px; }
   .dialog-content { padding: 20px; }
   .dialog-content h2 { font-size: 23px; }

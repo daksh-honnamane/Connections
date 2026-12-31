@@ -10,9 +10,9 @@
   <title>Connections</title>
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=20261230-2">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=20261230-2">
-  <link rel="stylesheet" href="styles.css?v=20261230-8">
+  <link rel="stylesheet" href="styles.css?v=20261230-12">
   <script src="../supabase/backend-config.js?v=20261230-2"></script>
-  <script src="script.js?v=20261230-8" defer></script>
+  <script src="script.js?v=20261230-12" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -67,13 +67,13 @@
             <circle cx="120" cy="327" r="40" fill="#8a6142"/>
             <path d="M205 341c-20-53-4-101 41-111 43-10 75 21 74 72l-2 73-101 4-12-38Z" fill="#60422f"/>
             <circle cx="259" cy="190" r="34" fill="#f5c9ad"/>
-            <path d="M226 186c0-17 11-31 25-34 16-4 35 3 42 17 3 6 5 12 5 17-17-5-27-13-35-24-8 14-22 22-37 24Z" fill="#3b291e" clip-path="url(#center-hair-fit)"/>
+            <path d="M226 186c0-17 11-31 25-34 16-4 35 3 42 17 3 6 5 12 5 17-17-5-27-13-35-24-8 14-22 22-37 24Z" fill="#3b291e" clip-path="url(#center-hair-fit)" transform="translate(-5 0)"/>
             <path d="M101 239c-10-35 5-64 34-69 28-5 47 17 41 51l-8 43-62-3-5-22Z" fill="#c8915b"/>
             <circle cx="135" cy="151" r="25" fill="#c98c65"/>
-            <path d="M111 151c-1-12 6-25 17-29 15-6 29 2 35 14 3 5 4 10 3 15-14-4-22-10-29-19-5 10-15 17-26 19Z" fill="#3b291e" clip-path="url(#left-hair-fit)"/>
+            <path d="M111 151c-1-12 6-25 17-29 15-6 29 2 35 14 3 5 4 10 3 15-14-4-22-10-29-19-5 10-15 17-26 19Z" fill="#3b291e" clip-path="url(#left-hair-fit)" transform="translate(-4 0)"/>
             <path d="M351 279c-8-34 8-58 34-60 26-2 41 19 34 49l-9 38-56-3-3-24Z" fill="#a77c59"/>
             <circle cx="384" cy="201" r="24" fill="#e6ab8c"/>
-            <path d="M360 201c0-13 7-25 18-28 13-4 26 3 31 15 2 4 3 9 2 13-13-3-21-9-27-18-5 10-14 16-24 18Z" fill="#3b291e" clip-path="url(#right-hair-fit)"/>
+            <path d="M360 201c0-13 7-25 18-28 13-4 26 3 31 15 2 4 3 9 2 13-13-3-21-9-27-18-5 10-14 16-24 18Z" fill="#3b291e" clip-path="url(#right-hair-fit)" transform="translate(-4 0)"/>
             <path d="M157 112c29 15 55 23 83 25M312 119c21 8 34 16 47 30M159 299l36 16m144-5 25-16" fill="none" stroke="#4a3023" stroke-dasharray="4 10" stroke-linecap="round" stroke-width="3"/>
             <circle cx="243" cy="139" r="5" fill="#c8915b"/><circle cx="347" cy="149" r="5" fill="#8a6142"/><circle cx="195" cy="315" r="5" fill="#d6a36b"/>
           </svg>
@@ -175,9 +175,8 @@
       <div class="page-width">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">LOCAL PROJECTS</p>
             <h2 id="opportunities-title">Browse <span>volunteer projects.</span></h2>
-            <p class="section-intro">Explore volunteer opportunities by cause, location, and time commitment.</p>
+            <p class="section-intro">Find a cause you care about and choose a project nearby.</p>
           </div>
           <a class="text-link saved-jump" href="#opportunities" data-open-saved>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v16l-7-4-7 4v-16Z"></path></svg>
@@ -188,10 +187,10 @@
         <div class="opportunity-toolbar">
           <div class="filter-tabs" role="group" aria-label="Show projects">
             <button class="filter-tab is-selected" type="button" data-view="all" aria-pressed="true">All projects</button>
-            <button class="filter-tab" type="button" data-view="saved" aria-pressed="false">Saved by me</button>
+            <button class="filter-tab" type="button" data-view="saved" aria-pressed="false">Saved</button>
           </div>
           <label class="sort-control" for="sort-opportunities">
-            <span>Order by</span>
+            <span>Sort</span>
             <select id="sort-opportunities">
               <option value="recommended">Recommended</option>
               <option value="hours">Shortest time</option>
@@ -201,16 +200,16 @@
         </div>
 
         <div class="category-filters" role="group" aria-label="Filter projects by interest">
-          <button class="category-chip is-selected" type="button" data-category="All" aria-pressed="true">Everything</button>
-          <button class="category-chip" type="button" data-category="Food" aria-pressed="false">Food &amp; neighbors</button>
-          <button class="category-chip" type="button" data-category="Education" aria-pressed="false">Learning</button>
-          <button class="category-chip" type="button" data-category="Environment" aria-pressed="false">Green spaces</button>
+          <button class="category-chip is-selected" type="button" data-category="All" aria-pressed="true">All causes</button>
+          <button class="category-chip" type="button" data-category="Food" aria-pressed="false">Food</button>
+          <button class="category-chip" type="button" data-category="Education" aria-pressed="false">Education</button>
+          <button class="category-chip" type="button" data-category="Environment" aria-pressed="false">Environment</button>
           <button class="category-chip" type="button" data-category="Community" aria-pressed="false">Community</button>
         </div>
 
         <div class="results-meta">
           <p id="results-count" aria-live="polite"></p>
-          <button class="clear-filters" id="clear-filters" type="button">Reset search</button>
+          <button class="clear-filters" id="clear-filters" type="button">Clear filters</button>
         </div>
         <div class="opportunity-grid" id="opportunity-grid"></div>
         <div class="empty-state" id="empty-state" hidden>
@@ -219,28 +218,26 @@
           <button class="button button-outline" id="reset-search" type="button">See every project</button>
         </div>
         <p class="backend-status" id="backend-error-message" role="status" aria-live="polite" hidden></p>
-        <p class="demo-note">These are sample projects for this standalone demo. Details are examples, not live event listings.</p>
       </div>
     </section>
 
     <section class="how-section section-pad" id="how-it-works" aria-labelledby="how-title">
       <div class="page-width">
         <div class="how-heading">
-          <p class="eyebrow">GET STARTED</p>
           <h2 id="how-title">How Connections <span>works.</span></h2>
         </div>
         <div class="steps-grid">
           <article class="step-card">
             <h3>Choose a project</h3>
-            <p>Filter listings by cause, location, and project details.</p>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 5 5"></path><path d="M8 11h6"></path></svg>
           </article>
           <article class="step-card">
             <h3>Save or share projects</h3>
-            <p>Save opportunities to revisit later or share a project with someone.</p>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17l-7-4-7 4V4Z"></path><path d="M9 8h6M12 5.5V10"></path></svg>
           </article>
           <article class="step-card">
             <h3>Attend a project</h3>
-            <p>The organization can record your attendance and completed service hours in your portfolio.</p>
+            <svg class="step-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path><path d="m6.5 4.5 2 2M17.5 4.5l-2 2"></path></svg>
           </article>
         </div>
       </div>
@@ -248,9 +245,8 @@
 
     <section class="community-section" id="community" aria-labelledby="community-title">
       <div class="page-width community-inner">
-        <div class="community-stamp" aria-hidden="true"><span>LOCAL</span><strong>OUR<br>COMMUNITY</strong></div>
+        <div class="community-stamp" aria-hidden="true"><strong>OUR<br>COMMUNITY</strong></div>
         <div class="community-copy">
-          <p class="eyebrow">NEIGHBORHOOD VOLUNTEERING</p>
           <h2 id="community-title">Our <span>community.</span></h2>
           <p>Connections lists volunteer projects from local organizations. Volunteers can find opportunities, and organizations can recruit participants.</p>
           <a class="button button-lime" href="#opportunities">Browse projects</a>
@@ -399,10 +395,6 @@
         <span class="brand-word">connections<span class="brand-period">.</span></span>
       </a>
       <a class="back-to-top" href="#home">Back to the top</a>
-    </div>
-    <div class="page-width footer-bottom">
-      <span>(c) <span id="current-year"></span> Connections · <span id="footer-mode-label">A standalone community-project demo</span></span>
-      <span>Standalone website · HTML, CSS &amp; JavaScript.</span>
     </div>
   </footer>
 

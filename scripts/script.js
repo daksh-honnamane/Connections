@@ -324,9 +324,7 @@ function updateAccountUI() {
     storageBadge.textContent = backendDataError
       ? 'SUPABASE · ERROR'
       : backendReady ? 'SUPABASE · LIVE' : 'SUPABASE · CONNECTING';
-    document.querySelector('#footer-mode-label').textContent = 'Community volunteer platform · hosted data';
     document.querySelector('#report-footnote').textContent = 'Volunteer accounts, organization projects, and sign-ups are stored in Supabase. Saved projects remain in this browser.';
-    document.querySelector('.demo-note').textContent = 'Live project listings are provided by approved community organizations.';
     document.querySelector('#signup-help').textContent = 'Sign in with a volunteer account to register. Your organization will receive your name and email.';
     document.querySelector('#demo-signup-fields').hidden = true;
     document.querySelector('#dialog-disclaimer').textContent = 'Check with the organization for current details before attending.';
@@ -346,8 +344,6 @@ function updateAccountUI() {
     renderMemberDashboard();
   } else {
     storageBadge.textContent = 'LOCAL · PRIVATE';
-    document.querySelector('#footer-mode-label').textContent = 'A standalone community-project demo';
-    document.querySelector('.demo-note').textContent = 'These are sample projects for this standalone demo. Details are examples, not live event listings.';
     document.querySelector('#demo-signup-fields').hidden = false;
     organizerWorkspace.hidden = false;
     managementReport.hidden = false;
@@ -1598,7 +1594,6 @@ primaryNav.addEventListener('click', (event) => {
   }
 });
 
-document.querySelector('#current-year').textContent = String(new Date().getFullYear());
 document.querySelector('#project-date').min = localDateAfter(0);
 updateAccountUI();
 renderAll();
