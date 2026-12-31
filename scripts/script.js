@@ -263,6 +263,12 @@ function updateAccountUI() {
   const storageBadge = document.querySelector('#storage-badge');
   const memberDashboard = document.querySelector('#member-dashboard');
   const isOrganizationAccount = Boolean(currentProfile && currentProfile.account_type === 'organization');
+  document.body.classList.toggle('is-org-session', isOrganizationAccount);
+  document.querySelector('.hero').hidden = isOrganizationAccount;
+  document.querySelector('.search-band').hidden = isOrganizationAccount;
+  document.querySelector('.how-section').hidden = isOrganizationAccount;
+  document.querySelector('.opportunities-section').hidden = isOrganizationAccount;
+  document.querySelector('.community-section').hidden = isOrganizationAccount;
 
   accountButton.textContent = currentUser
     ? `Hi, ${currentProfile ? currentProfile.display_name.split(' ')[0] : 'account'}`
@@ -283,8 +289,8 @@ function updateAccountUI() {
   document.querySelector('#volunteer-dashboard').hidden = !currentUser || !currentProfile || isOrganizationAccount;
   document.querySelector('#volunteer-preferences-panel').hidden = !currentUser || !currentProfile || isOrganizationAccount;
   document.querySelector('#organization-dashboard').hidden = !currentUser || !isOrganizationAccount;
-  organizerNavLink.hidden = !currentOrganization;
-  organizerSection.hidden = !currentOrganization;
+  organizerNavLink.hidden = !isOrganizationAccount;
+  organizerSection.hidden = !isOrganizationAccount;
 
   if (currentUser) {
     const accountType = currentProfile ? currentProfile.account_type : 'member';
@@ -310,7 +316,7 @@ function updateAccountUI() {
         ? 'Your organization is approved. A clear profile helps volunteers understand your work.'
         : isSuspended
           ? 'Organization access is suspended. Contact the site administrator if you think this is a mistake.'
-          : 'Verify your email using the link from Connections, then wait for the site administrator to review your application. Project management unlocks after approval.';
+          : 'Verify your email using the link from Connections. Wait for the site administrator to review your application. Project management unlocks after approval.';
       document.querySelector('#organization-profile-description').value = organization ? organization.description || '' : '';
     } else if (currentProfile) {
       document.querySelectorAll('input[name="profile-interest"]').forEach((input) => {
@@ -335,7 +341,7 @@ function updateAccountUI() {
     if (!currentUser) {
       organizerStatus.textContent = 'Sign in with an approved organization account to create projects and manage volunteer rosters.';
     } else if (currentProfile && currentProfile.account_type === 'organization' && !currentOrganization) {
-      organizerStatus.textContent = 'Verify your email using the link from Connections, then wait for the site administrator to review your organization application. Project management becomes available after approval.';
+      organizerStatus.textContent = 'Verify your email using the link from Connections. Wait for the site administrator to review your application. Project management unlocks after approval.';
     } else if (!currentProfile || currentProfile.account_type !== 'organization') {
       organizerStatus.textContent = 'The organizer desk is for approved organization accounts. Volunteer accounts can browse projects and join a shift.';
     }
@@ -513,7 +519,7 @@ async function handleAuthState(session, event) {
       authMessage.textContent = 'Choose a new password for your account.';
     } else if (currentUser) {
       authMessage.textContent = currentProfile.account_type === 'organization' && !currentOrganization
-        ? 'You’re signed in. Verify your email if you have not already; the site administrator must review your organization application before organizer tools are available.'
+        ? 'You’re signed in. Verify your email if needed. Wait for the site administrator to review your application. Project management unlocks after approval.'
         : 'You’re signed in.';
     } else {
       authMessage.textContent = '';

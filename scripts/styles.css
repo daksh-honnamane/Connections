@@ -320,6 +320,12 @@ a { color: inherit; }
 }
 
 .organizer-section { background: #f0e9e1; }
+.is-org-session .page-width { width: min(1400px, calc(100% - 56px)); }
+.organizer-section .page-width { width: min(1400px, calc(100% - 56px)); }
+@media (max-width: 900px) {
+  .is-org-session .page-width,
+  .organizer-section .page-width { width: calc(100% - 36px); }
+}
 .organizer-heading { display: grid; grid-template-columns: .95fr 1.05fr; align-items: end; gap: 38px; margin-bottom: 36px; }
 .organizer-heading h2 { margin: 0; color: var(--forest); font-family: var(--display); font-size: clamp(37px, 4.5vw, 52px); font-weight: 800; letter-spacing: -.07em; line-height: 1.05; }
 .organizer-heading h2 span { color: #a66a3e; }
