@@ -1636,7 +1636,7 @@ initializeBackend();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('../service-worker.js').catch(() => {
+    navigator.serviceWorker.register('../service-worker.js?v=20261230-14').catch(() => {
       showToast('Offline backup could not be installed. Connect to the internet before presenting.');
     });
   });

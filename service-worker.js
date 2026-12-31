@@ -1,4 +1,4 @@
-const CACHE_NAME = 'connections-static-v3';
+const CACHE_NAME = 'connections-static-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,15 +29,12 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.endsWith('.supabase.co')) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+    fetch(event.request).then((response) => {
         if (response.ok && url.origin === self.location.origin) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;
-      });
-    })
+      }).catch(() => caches.match(event.request))
   );
 });
